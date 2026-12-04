@@ -47,7 +47,7 @@ float4 by_cielab(float4 pos : SV_Position) : SV_Target
 {
 	float4 c = src[pos.xy];
 	c.rgb = to_lab(c.a > 0 ? c.rgb / c.a : 0);
-	c.rgb = mul(mat, c.rgb) + delta[1] * add_light;
+	c.rgb = mul(mat, c.rgb) + add_light;
 	c.rgb = c.a * from_lab(c.rgb, gamma);
 	if (sat > 0) {
 		c.a = saturate(c.a);

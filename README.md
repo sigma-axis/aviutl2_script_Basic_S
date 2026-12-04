@@ -27,11 +27,11 @@
 
 ### For non-Japanese speaking users
 
-You may be able to find language translation file for this script / plugin from [this repository](https://github.com/sigma-axis/aviutl2_translations_sigma-axis).
+You may be able to find a language translation file for this script in [this repository](https://github.com/sigma-axis/aviutl2_translations_sigma-axis).
 
-Translation files enable names, parameters and commands of the scripts / plugins to be displayed in other languages.
+Translation files enable the names and parameters of the scripts / filters to be displayed in other languages.
 
-Although, usage documentations for this script / plugin in languages other than Japanese are not available now.
+However, usage documentation for this script in languages other than Japanese is not currently available.
 
 ##  詳しい解説について
 
@@ -539,6 +539,12 @@ AviUtl (無印) にあった「動画ファイル合成」と同等のことが�
   これの時間制御のグラフを利用した AviUtl2 版を移植したいという発想は以前からあったのですが，スクリプトの機能が足りずに長らく実装できませんでした．beta22 が出たことでスクリプト機能が追加され晴れて実装できるようになりました．
 
   リズミカルイージングがなければこのスクリプトの発想もなかったかもしれませんし，スクリプト機能の要望も AviUtl2 の制作者であるＫＥＮくん様に届かなかったかもしれません．このような場で恐縮ですが，ことぶき様には感謝申し上げます．
+
+##  次の改版予定
+
+- **v2.94** (2026-??-??)
+
+  - フィルタ効果「色調補正」で色空間に「CIELAB」を選んでいたときの輝度計算が間違っていたのを再修正．
 
 ##  改版履歴
 
