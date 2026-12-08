@@ -615,11 +615,16 @@ local execute_user_script do
 
 	---ユーザー入力のスクリプトを実行する．エラーが起きた場合は相応の書式でログに出力する．
 	---@param source string ソースコード．
+	---@param var_names string? 追加のローカル変数のリストを `,` 区切りで列挙．例えば `"foo,bar,baz"` だと `local foo,bar,baz=...;` が冒頭に挿入される．
 	---@param ... any スクリプトに渡す引数．
 	---@return boolean code エラーなく終了した場合は true, エラーが起きた場合は false.
 	---@return any ... エラーなく終了した場合はスクリプトの戻り値．エラーが起きた場合，この戻り値はなし.
-	function execute_user_script(source, ...)
-		local f, e = loadstring(source);
+	function execute_user_script(source, var_names, ...)
+		local mod_src = source;
+		if var_names and #var_names > 0 then
+			mod_src = "local "..var_names.."=...;"..source;
+		end
+		local f, e = loadstring(mod_src, source);
 		if f then return pcall_wrapper(source, pcall(f, ...)) end
 		print_script_error(tostring(e), source);
 		return false;
