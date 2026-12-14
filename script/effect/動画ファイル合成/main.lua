@@ -1,4 +1,6 @@
---information:動画ファイル合成@Basic_S ${PACKAGE_VERSION} by ${AUTHOR}
+-- 非推奨化に伴い，このスクリプトは更新凍結 / information も固定．
+--hidemenu
+--information:動画ファイル合成@Basic_S v2.93 by σ軸
 ---$script_tips:現在のオブジェクトに動画ファイルを様々な方法で合成します．画像ファイルは読み込めません．
 --label:Basic_S\加工
 --filter

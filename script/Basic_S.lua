@@ -944,7 +944,7 @@ local function composite_core(dest_w, dest_h, dest_name, move_x, move_y, zoom_x,
 	if intensity > 0 then
 		obj.clearbuffer("tempbuffer", R - L, B - T);
 		if zoom_x > 0 and zoom_y > 0 and src_w > 0 and src_h > 0 then
-			obj.pixelshader("tile@画像ファイル合成@Basic_S", "tempbuffer", "object", {
+			obj.pixelshader("tile@合成@Basic_S", "tempbuffer", "object", {
 				src_w, src_h;
 				(c * (L - move_x) + s * (T - move_y)) / zoom_x + src_w / 2,
 				(-s * (L - move_x) + c * (T - move_y)) / zoom_y + src_h / 2;
@@ -970,7 +970,7 @@ local function composite_core(dest_w, dest_h, dest_name, move_x, move_y, zoom_x,
 
 			if mode_composite > 0 then
 				-- unalpha
-				obj.pixelshader("unalpha@画像ファイル合成@Basic_S", "tempbuffer", dest_name);
+				obj.pixelshader("unalpha@合成@Basic_S", "tempbuffer", dest_name);
 			end
 
 			local prev_blend = obj.getoption("blend");
@@ -981,7 +981,7 @@ local function composite_core(dest_w, dest_h, dest_name, move_x, move_y, zoom_x,
 
 			if mode_composite > 0 then
 				-- re-alpha
-				obj.pixelshader("mask@画像ファイル合成@Basic_S", "object", dest_name, { 1 }, "mask");
+				obj.pixelshader("mask@合成@Basic_S", "object", dest_name, { 1 }, "mask");
 			end
 		elseif mode_composite < 4 then
 			-- 後方から合成 or 後方から合成(クリッピング)
@@ -992,7 +992,7 @@ local function composite_core(dest_w, dest_h, dest_name, move_x, move_y, zoom_x,
 			if mode_composite > 2 then
 				-- unalpha
 				assert(obj.copybuffer(dest_name, "tempbuffer"));
-				obj.pixelshader("unalpha@画像ファイル合成@Basic_S", "tempbuffer", dest_name);
+				obj.pixelshader("unalpha@合成@Basic_S", "tempbuffer", dest_name);
 			end
 
 			local prev_blend = obj.getoption("blend");
@@ -1003,22 +1003,22 @@ local function composite_core(dest_w, dest_h, dest_name, move_x, move_y, zoom_x,
 
 			if mode_composite > 2 then
 				-- re-alpha
-				obj.pixelshader("mask@画像ファイル合成@Basic_S", "object", dest_name, { 1 }, "mask");
+				obj.pixelshader("mask@合成@Basic_S", "object", dest_name, { 1 }, "mask");
 			end
 		else
 			assert(obj.copybuffer("object", dest_name));
 			if mode_composite == 4 then
 				-- アルファ値を乗算
-				obj.pixelshader("mask@画像ファイル合成@Basic_S", "object", "tempbuffer", { intensity }, "mask");
+				obj.pixelshader("mask@合成@Basic_S", "object", "tempbuffer", { intensity }, "mask");
 			elseif mode_composite == 5 then
 				-- 色情報を上書き
-				obj.pixelshader("replace_col@画像ファイル合成@Basic_S", "object", { dest_name, "tempbuffer" }, { intensity });
+				obj.pixelshader("replace_col@合成@Basic_S", "object", { dest_name, "tempbuffer" }, { intensity });
 			elseif mode_composite == 6 then
 				-- 輝度をアルファ値として上書き
-				obj.pixelshader("luma_as_alpha@画像ファイル合成@Basic_S", "object", { dest_name, "tempbuffer" }, { intensity });
+				obj.pixelshader("luma_as_alpha@合成@Basic_S", "object", { dest_name, "tempbuffer" }, { intensity });
 			elseif mode_composite >= 7 then
 				-- 輝度をアルファ値として乗算
-				obj.pixelshader("mask_by_luma@画像ファイル合成@Basic_S", "object", "tempbuffer", { intensity }, "mask");
+				obj.pixelshader("mask_by_luma@合成@Basic_S", "object", "tempbuffer", { intensity }, "mask");
 			end
 		end
 	else -- alpha <= 0

@@ -1,4 +1,6 @@
---information:テキスト合成@Basic_S ${PACKAGE_VERSION} by ${AUTHOR}
+-- 非推奨化に伴い，このスクリプトは更新凍結 / information も固定．
+--hidemenu
+--information:テキスト合成@Basic_S v2.93 by σ軸
 ---$script_tips:オブジェクトにテキストを重ね打ちするなど，様々な方法で合成します．
 --label:Basic_S\加工
 --filter

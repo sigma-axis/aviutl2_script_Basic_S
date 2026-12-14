@@ -134,7 +134,7 @@ if not has_image then
 end
 
 -- prepare the target to draw.
-obj.pixelshader("unalpha@画像ファイル合成@Basic_S", "tempbuffer", cache_name);
+obj.pixelshader("unalpha@合成@Basic_S", "tempbuffer", cache_name);
 
 -- draw using the selected blend mode.
 obj.setoption("drawtarget", "tempbuffer");
@@ -144,5 +144,5 @@ obj.draw(0, 0, 0, 1, alpha);
 obj.setoption("blend", prev_blend);
 
 -- carve the image.
-obj.pixelshader("mask@画像ファイル合成@Basic_S", "tempbuffer", cache_name, { 1 }, "mask");
+obj.pixelshader("mask@合成@Basic_S", "tempbuffer", cache_name, { 1 }, "mask");
 assert(obj.copybuffer("object", "tempbuffer"));

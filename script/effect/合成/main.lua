@@ -353,6 +353,24 @@ local extra_script = ""
 ---$value:PI
 local PI = {}
 
+--[[pixelshader@tile:
+---$include "tile.hlsl"
+]]
+--[[pixelshader@mask:
+---$include "mask.hlsl"
+]]
+--[[pixelshader@unalpha:
+---$include "unalpha.hlsl"
+]]
+--[[pixelshader@replace_col:
+---$include "replace_col.hlsl"
+]]
+--[[pixelshader@luma_as_alpha:
+---$include "luma_as_alpha.hlsl"
+]]
+--[[pixelshader@mask_by_luma:
+---$include "mask_by_luma.hlsl"
+]]
 local obj, math, type, tonumber = obj, math, type, tonumber;
 const basic_s = require("Basic_S");
 
@@ -485,8 +503,8 @@ elseif source_type == 2 then -- text.
 
 	-- normalize.
 	text_font_size = math.min(math.max(text_font_size, 1), 1000);
-	text_color_main = math.floor(0.5 + text_color_main) % 2 ^ 24;
-	text_color_sub = math.floor(0.5 + text_color_sub) % 2 ^ 24;
+	text_color_main = math.floor(0.5 + text_color_main) & 0xffffff;
+	text_color_sub = math.floor(0.5 + text_color_sub) & 0xffffff;
 	text_decoration = math.min(math.max(math.floor(0.5 + text_decoration), 0), 6);
 	text_space_char = math.min(math.max(text_space_char, -500), 500);
 	text_space_line = math.min(math.max(text_space_line, -500), 500);
@@ -517,7 +535,7 @@ elseif source_type == 3 then -- figure.
 	fig_size = math.min(math.max(math.floor(0.5 + fig_size), 0), 4000);
 	fig_aspect = math.min(math.max(fig_aspect / 100, -1), 1);
 	fig_line = math.min(math.max(math.floor(0.5 + fig_line), 0), 4000);
-	fig_color = math.floor(0.5 + fig_color) % 2 ^ 24;
+	fig_color = math.floor(0.5 + fig_color) & 0xffffff;
 
 	--#endregion PI / normalize parameters.
 

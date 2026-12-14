@@ -1,4 +1,6 @@
---information:画像ファイル合成@Basic_S ${PACKAGE_VERSION} by ${AUTHOR}
+-- 非推奨化に伴い，このスクリプトは更新凍結 / information も固定．
+--hidemenu
+--information:画像ファイル合成@Basic_S v2.93 by σ軸
 ---$script_tips:現在のオブジェクトに画像ファイルを様々な方法で合成します．動画ファイルは読み込めません．
 --label:Basic_S\加工
 --filter
@@ -102,24 +104,6 @@ local extra_script = ""
 ---$value:PI
 local PI = {}
 
---[[pixelshader@tile:
----$include "tile.hlsl"
-]]
---[[pixelshader@mask:
----$include "mask.hlsl"
-]]
---[[pixelshader@unalpha:
----$include "unalpha.hlsl"
-]]
---[[pixelshader@replace_col:
----$include "replace_col.hlsl"
-]]
---[[pixelshader@luma_as_alpha:
----$include "luma_as_alpha.hlsl"
-]]
---[[pixelshader@mask_by_luma:
----$include "mask_by_luma.hlsl"
-]]
 local obj, math, type, tonumber = obj, math, type, tonumber;
 local basic_s = require("Basic_S");
 
