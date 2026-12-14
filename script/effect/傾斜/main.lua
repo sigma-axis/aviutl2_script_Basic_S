@@ -41,10 +41,10 @@ local center_based = false
 ---$value:PI
 local PI = {}
 
---group:互換対応(将来削除予定),false
 ---$value:基準軸
 local baseline = {}
 
+--hide@baseline
 local obj, math, tonumber = obj, math, tonumber;
 
 -- set anchors.

@@ -39,13 +39,14 @@ local move_center = true
 ---$value:PI
 local PI = {}
 
---group:互換対応(将来削除予定),false
 ---$value:X軸
 local axis_X = {}
 
+--hide@axis_X
 ---$value:Y軸
 local axis_Y = {}
 
+--hide@axis_Y
 local obj, math, tonumber = obj, math, tonumber;
 local basic_s = require("Basic_S");
 

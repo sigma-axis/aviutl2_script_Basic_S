@@ -71,10 +71,10 @@ local mode_overlap = 0
 ---$value:PI
 local PI = {}
 
---group:互換対応(将来削除予定),false
 ---$value:切り取り線
 local crack = {}
 
+--hide@crack
 --[[pixelshader@place:
 ---$include "place.hlsl"
 ]]
