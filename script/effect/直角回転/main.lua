@@ -16,24 +16,24 @@ local rot = 0
 ---$checksection:中心の位置を変更
 local move_center = false
 
-local obj, math = obj, math;
+const obj, math = obj, math;
 
 rot = math.min(math.max(math.floor(0.5 + rot), 0), 7);
 if rot == 0 then return end
 
 local w, h, cx0, cy0 = obj.w, obj.h, obj.getvalue("center");
-cx0, cy0 = obj.cx + cx0, obj.cy + cy0;
+cx0 += obj.cx; cy0 += obj.cy;
 local cx, cy = cx0, cy0;
-local flip_hv = rot ~= 2 and rot ~= 4 and rot ~= 5;
+const flip_hv = rot ~= 2 and rot ~= 4 and rot ~= 5;
 obj.setoption("drawtarget", "tempbuffer",
-	flip_hv and h or w, flip_hv and w or h);
+	flip_hv ? h : w, flip_hv ? w : h);
 if rot < 4 then
 	cx, cy =
-		rot == 2 and -cx or (rot - 2) * cy,
-		rot == 2 and -cy or (2 - rot) * cx;
+		rot == 2 ? -cx : (rot - 2) * cy,
+		rot == 2 ? -cy : (2 - rot) * cx;
 	obj.draw(0, 0, 0, 1, 1, 0, 0, 90 * rot);
 else
-	local pts = {
+	const pts = {
 		-w / 2, -h / 2, 0;  w / 2, -h / 2, 0;
 		 w / 2,  h / 2, 0; -w / 2,  h / 2, 0;
 	};
@@ -57,4 +57,4 @@ else
 	obj.drawpoly(unpack(pts));
 end
 assert(obj.copybuffer("object", "tempbuffer"));
-if not move_center then obj.cx, obj.cy = obj.cx + (cx - cx0), obj.cy + (cy - cy0) end
+if not move_center then obj.cx += cx - cx0; obj.cy += cy - cy0; end

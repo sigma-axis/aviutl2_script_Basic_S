@@ -28,29 +28,29 @@ local color = nil
 ---$value:PI
 local PI = {}
 
-local obj, tonumber, type = obj, tonumber, type;
+const obj, tonumber, type = obj, tonumber, type;
 
 --#region PI normalize parameters.
 
 -- take parameters.
 if type(PI.buff_src) == "string" then
-	local name2num = { ["仮想バッファ"] = 0, ["一時キャッシュ"] = 1, ["フレームバッファ"] = 2, ["このオブジェクト"] = 3, };
-	buffer = name2num[PI.buffer] or buffer;
+	const name2num = { ["仮想バッファ"] = 0, ["一時キャッシュ"] = 1, ["フレームバッファ"] = 2, ["このオブジェクト"] = 3, };
+	buffer = name2num[PI.buffer] ?? buffer;
 end
 if type(PI.cache_src) == "string" then cache_name = PI.cache_name end
 if PI.color == false then color = nil;
-else color = tonumber(PI.color) or color end
+else color = tonumber(PI.color) ?? color end
 
 -- normalize parameters.
-if color then color = math.floor(0.5 + color) % 2 ^ 24 end
+if color then color = math.floor(0.5 + color) & 0xffffff end
 
 --#endregion PI normalize parameters.
 
 -- determine the name of buffer.
-local buffer_name =
-	buffer == 0 and "tempbuffer" or
-	buffer == 2 and "framebuffer" or
-	buffer == 3 and "object" or
+const buffer_name =
+	buffer == 0 ? "tempbuffer" :
+	buffer == 2 ? "framebuffer" :
+	buffer == 3 ? "object" :
 	("cache:"..cache_name);
 
 -- then clear.

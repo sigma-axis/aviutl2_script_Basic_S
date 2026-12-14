@@ -6,6 +6,6 @@
 local t, v0, v1 = require("Basic_S").track.ease_inout_core();
 
 local N = math.max(obj.getpoint("param"), 0);
-local rho = (N > 0 or t > 0) and t ^ N or 0;
+local rho = (N > 0 or t > 0) ? t ^ N : 0;
 
 return v0 + (v1 - v0) * rho;

@@ -30,16 +30,16 @@ local fill_blank = false
 ---$value:PI
 local PI = {}
 
-local obj, math, tonumber = obj, math, tonumber;
-local basic_s = require("Basic_S");
+const obj, math, tonumber = obj, math, tonumber;
+const basic_s = require("Basic_S");
 
 --#region PI / normalize parameters.
 
 -- take parameters.
-L = tonumber(PI.L) or L;
-R = tonumber(PI.R) or R;
-T = tonumber(PI.T) or T;
-B = tonumber(PI.B) or B;
+L = tonumber(PI.L) ?? L;
+R = tonumber(PI.R) ?? R;
+T = tonumber(PI.T) ?? T;
+B = tonumber(PI.B) ?? B;
 move_center = basic_s.PI.as_bool(PI.move_center, move_center);
 fill_blank = basic_s.PI.as_bool(PI.fill_blank, fill_blank);
 

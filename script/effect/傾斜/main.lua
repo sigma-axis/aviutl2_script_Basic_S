@@ -45,14 +45,14 @@ local PI = {}
 local baseline = {}
 
 --hide@baseline
-local obj, math, tonumber = obj, math, tonumber;
+const obj, math, tonumber = obj, math, tonumber;
 
 -- set anchors.
 if obj.getoption("gui") then
 	local cx, cy = 0, 0;
 	if center_based then
 		cx, cy = obj.getvalue("center");
-		cx, cy = cx + obj.cx, cy + obj.cy;
+		cx += obj.cx; cy += obj.cy;
 	end
 	obj.setanchor("X1,Y1", 0, "line", "rgba", 0x208020c0, "offset", cx, cy);
 	obj.setanchor("X2,Y2", 0, "line", "rgba", 0xf05050c0, "offset", cx, cy);
@@ -62,25 +62,25 @@ end
 --#region PI / normalize parameters.
 
 -- take parameters.
-angle = tonumber(PI.angle) or angle;
-slope = tonumber(PI.slope) or slope;
-X1 = tonumber(baseline[1]) or tonumber(PI.X1) or X1;
-Y1 = tonumber(baseline[2]) or tonumber(PI.Y1) or Y1;
-X2 = tonumber(baseline[3]) or tonumber(PI.X2) or X2;
-Y2 = tonumber(baseline[4]) or tonumber(PI.Y2) or Y2;
+angle = tonumber(PI.angle) ?? angle;
+slope = tonumber(PI.slope) ?? slope;
+X1 = tonumber(baseline[1]) ?? tonumber(PI.X1) ?? X1;
+Y1 = tonumber(baseline[2]) ?? tonumber(PI.Y1) ?? Y1;
+X2 = tonumber(baseline[3]) ?? tonumber(PI.X2) ?? X2;
+Y2 = tonumber(baseline[4]) ?? tonumber(PI.Y2) ?? Y2;
 center_based = require("Basic_S").PI.as_bool(PI.center_based, center_based);
 
 -- normalize parameters.
 if center_based then
 	local cx, cy, _ = obj.getvalue("center");
 	cx, cy = cx + obj.cx, cy + obj.cy;
-	X1, Y1 = X1 + cx, Y1 + cy;
-	X2, Y2 = X2 + cx, Y2 + cy;
+	X1 += cx; Y1 += cy;
+	X2 += cx; Y2 += cy;
 end
 angle = math.pi / 180 * math.min(math.max(angle, -80), 80);
 slope = math.min(math.max(slope / 100, -5), 5);
 local dx, dy = X2 - X1, Y2 - Y1;
-do local r = dx ^ 2 + dy ^ 2;
+do const r = dx ^ 2 + dy ^ 2;
 	if r > 0 then
 		dx, dy = dx / r ^ 0.5, dy / r ^ 0.5;
 	else dx, dy = 1, 0 end
@@ -93,13 +93,13 @@ slope = slope + math.tan(angle);
 if slope == 0 then return end
 
 -- measure the canvas.
-local pts = {
+const pts = {
 	-obj.w / 2, -obj.h / 2, 0;
 	 obj.w / 2, -obj.h / 2, 0;
 	 obj.w / 2,  obj.h / 2, 0;
 	-obj.w / 2,  obj.h / 2, 0;
 };
-local m11, m12, m21, m22 =
+const m11, m12, m21, m22 =
 	1 + slope * dx * dy, -slope * dx ^ 2,
 	slope * dy ^ 2, 1 - slope * dx * dy;
 local L, R, T, B;
@@ -114,7 +114,7 @@ for i = 1, 4 do
 	if i == 1 or T > y then T = y end
 	if i == 1 or B < y then B = y end
 end
-local cx, cy = (L + R) / 2, (T + B) / 2;
+const cx, cy = (L + R) / 2, (T + B) / 2;
 L, R, T, B =
 	math.floor(L - cx), math.ceil(R - cx),
 	math.floor(T - cy), math.ceil(B - cy);
@@ -129,4 +129,4 @@ obj.drawpoly(unpack(pts));
 assert(obj.copybuffer("object", "tempbuffer"));
 
 -- adjust the center.
-obj.cx, obj.cy = obj.cx - cx, obj.cy - cy;
+obj.cx -= cx; obj.cy -= cy;

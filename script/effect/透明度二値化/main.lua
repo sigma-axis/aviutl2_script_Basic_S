@@ -23,16 +23,16 @@ local PI = {}
 --[[pixelshader@apply:
 ---$include "apply.hlsl"
 ]]
-local obj, math, tonumber = obj, math, tonumber;
+const obj, math, tonumber = obj, math, tonumber;
 
 --#region PI / normalize parameters.
 
 -- take parameters.
-alpha = tonumber(PI.alpha) or alpha;
-buffer = tonumber(PI.buffer) or buffer;
+alpha = tonumber(PI.alpha) ?? alpha;
+buffer = tonumber(PI.buffer) ?? buffer;
 
 -- normalize parameters.
-local least_a = 2 ^ -12;
+const least_a = 2 ^ -12;
 alpha = math.min(math.max(1 - alpha / 100, 0), 1 - least_a);
 buffer = math.min(math.max(buffer / 100, least_a), 1);
 

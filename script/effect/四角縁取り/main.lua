@@ -85,8 +85,8 @@ local PI = {}
 --[[pixelshader@combine:
 ---$include "combine.hlsl"
 ]]
-local obj, math, tonumber, type = obj, math, tonumber, type;
-local basic_s = require("Basic_S");
+const obj, math, tonumber, type = obj, math, tonumber, type;
+const basic_s = require("Basic_S");
 
 if #file_image >= 4 and obj.getoption("gui") then
 	obj.setanchor("X,Y", 0, "line");
@@ -95,25 +95,25 @@ end
 --#region PI / normalize parameters.
 
 -- take parameters.
-size = tonumber(PI.size) or size;
-aspect = tonumber(PI.aspect) or aspect;
-blur = tonumber(PI.blur) or blur;
-alpha = tonumber(PI.alpha) or alpha;
-color = tonumber(PI.color) or color;
-file_image = type(PI.file_image) == "string" and PI.file_image or file_image;
-X = tonumber(PI.X) or X;
-Y = tonumber(PI.Y) or Y;
-zoom = tonumber(PI.zoom) or zoom;
-rotate = tonumber(PI.rotate) or rotate;
+size = tonumber(PI.size) ?? size;
+aspect = tonumber(PI.aspect) ?? aspect;
+blur = tonumber(PI.blur) ?? blur;
+alpha = tonumber(PI.alpha) ?? alpha;
+color = tonumber(PI.color) ?? color;
+file_image = type(PI.file_image) == "string" ? PI.file_image : file_image;
+X = tonumber(PI.X) ?? X;
+Y = tonumber(PI.Y) ?? Y;
+zoom = tonumber(PI.zoom) ?? zoom;
+rotate = tonumber(PI.rotate) ?? rotate;
 no_smooth = basic_s.PI.as_bool(PI.no_smooth, no_smooth);
-alpha_front = tonumber(PI.alpha_front) or alpha_front;
+alpha_front = tonumber(PI.alpha_front) ?? alpha_front;
 
 -- normalize parameters.
 size = math.min(math.max(size, -500), 500);
 aspect = math.min(math.max(aspect / 100, -1), 1);
 blur = math.min(math.max(blur / 100, 0), 1);
 alpha = math.min(math.max(1 - alpha / 100, 0), 1);
-color = math.floor(0.5 + color) % 2 ^ 24;
+color = math.floor(0.5 + color) & 0xffffff;
 zoom = math.max(zoom / 100, 0.00001);
 rotate = 2 * math.pi * ((rotate / 360) % 1);
 alpha_front = math.min(math.max(1 - alpha_front / 100, 0), 1);
@@ -121,6 +121,6 @@ alpha_front = math.min(math.max(1 - alpha_front / 100, 0), 1);
 --#endregion PI / normalize parameters.
 
 -- pass to core.
-local size_x, size_y = basic_s.size_from_aspect(size, aspect);
+const size_x, size_y = basic_s.size_from_aspect(size, aspect);
 basic_s.effect.rect_border(size_x, size_y, blur,
 	color, file_image, X, Y, zoom, rotate, no_smooth, alpha, alpha_front);

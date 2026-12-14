@@ -34,15 +34,15 @@ local relative = false
 ---$value:PI
 local PI = {}
 
-local obj, tonumber = obj, tonumber;
-local basic_s = require("Basic_S");
+const obj, tonumber = obj, tonumber;
+const basic_s = require("Basic_S");
 
 -- set anchors.
 if obj.getoption("gui") then
 	local cx, cy, cz = 0, 0, 0;
 	if relative then
 		cx, cy, cz = obj.getvalue("center");
-		cx, cy, cz = cx + obj.cx, cy + obj.cy, cz + obj.cz;
+		cx += obj.cx; cy += obj.cy; cz += obj.cz;
 	end
 	if space == 0 then
 		obj.setanchor("X,Y", 0, "line", "offset", cx, cy);
@@ -54,14 +54,14 @@ end
 --#region PI / normalize parameters
 
 -- take parameters.
-X = tonumber(PI.X) or X;
-Y = tonumber(PI.Y) or Y;
-Z = tonumber(PI.Z) or Z;
+X = tonumber(PI.X) ?? X;
+Y = tonumber(PI.Y) ?? Y;
+Z = tonumber(PI.Z) ?? Z;
 if type(PI.space) == "string" then
-	local name2num = {
+	const name2num = {
 		["平面"] = 0, ["空間"] = 1
 	};
-	space = name2num[PI.space] or space;
+	space = name2num[PI.space] ?? space;
 end
 relative = basic_s.PI.as_bool(PI.relative, relative);
 
@@ -69,8 +69,8 @@ relative = basic_s.PI.as_bool(PI.relative, relative);
 space = math.min(math.max(math.floor(0.5 + space), 0), 1);
 if relative or space == 0 then
 	local cx, cy, cz = obj.getvalue("center");
-	cx, cy, cz = cx + obj.cx, cy + obj.cy, cz + obj.cz;
-	if relative then X, Y, Z = X + cx, Y + cy, Z + cz end
+		cx += obj.cx; cy += obj.cy; cz += obj.cz;
+	if relative then X += cx; Y += cy; Z += cz; end
 	if space == 0 then Z = cz end
 end
 

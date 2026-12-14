@@ -24,9 +24,9 @@ local x_enabled = true
 local y_enabled = true
 
 --hide@Y:y_enabled==0
-local obj, basic_s = obj, require("Basic_S");
+const obj, basic_s = obj, require("Basic_S");
 local cx, cy, cz = obj.getvalue("center");
-if x_enabled then cx = (X / 100) * obj.w / 2 else cx = obj.cx + cx end
-if y_enabled then cy = (Y / 100) * obj.h / 2 else cy = obj.cy + cy end
-cz = obj.cz + cz;
+if x_enabled then cx = (X / 100) * obj.w / 2 else cx += obj.cx end
+if y_enabled then cy = (Y / 100) * obj.h / 2 else cy += obj.cy end
+cz += obj.cz;
 basic_s.set_rotation_center(cx, cy, cz, fix_pos);

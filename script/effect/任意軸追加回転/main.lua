@@ -37,13 +37,13 @@ local grouped = true
 ---$value:PI
 local PI = {}
 
-local obj, tonumber = obj, tonumber;
-local basic_s = require("Basic_S");
+const obj, tonumber = obj, tonumber;
+const basic_s = require("Basic_S");
 
 -- set anchors.
 if obj.getoption("gui") then
 	local cx, cy, cz = obj.getvalue("center");
-	cx, cy, cz = obj.cx + cx, obj.cy + cy, obj.cz + cz;
+	cx += obj.cx; cy += obj.cy; cz += obj.cz;
 	obj.setanchor("X,Y,Z", 0, "xyz", "offset.xyz", cx, cy, cz, "line");
 	obj.setanchor({ 0, 0, 0; X, Y, Z }, 2, "xyz", "offset.xyz", cx, cy, cz, "line", "color", 0xc0ff80);
 end
@@ -51,10 +51,10 @@ end
 --#region PI / normalize parameters.
 
 -- take parameters.
-angle = tonumber(PI.angle) or angle;
-X = tonumber(PI.X) or X;
-Y = tonumber(PI.Y) or Y;
-Z = tonumber(PI.Z) or Z;
+angle = tonumber(PI.angle) ?? angle;
+X = tonumber(PI.X) ?? X;
+Y = tonumber(PI.Y) ?? Y;
+Z = tonumber(PI.Z) ?? Z;
 draw = basic_s.PI.as_bool(PI.draw, draw);
 grouped = basic_s.PI.as_bool(PI.grouped, grouped);
 local fix_axis = basic_s.PI.as_bool(PI.fix_axis, false);

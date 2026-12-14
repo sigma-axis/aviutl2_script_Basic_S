@@ -47,15 +47,15 @@ local axis_X = {}
 local axis_Y = {}
 
 --hide@axis_Y
-local obj, math, tonumber = obj, math, tonumber;
-local basic_s = require("Basic_S");
+const obj, math, tonumber = obj, math, tonumber;
+const basic_s = require("Basic_S");
 
 -- set anchors.
 if obj.getoption("gui") then
 	local cx, cy = 0, 0;
 	if not move_center then
 		cx, cy = obj.getvalue("center");
-		cx, cy = cx + obj.cx, cy + obj.cy;
+		cx += obj.cx; cy += obj.cy;
 	end
 	obj.setanchor("xX,xY", 0, "line", "rgba", 0xf05050c0, "offset", cx, cy);
 	obj.setanchor("yX,yY", 0, "line", "rgba", 0x208020c0, "offset", cx, cy);
@@ -66,11 +66,11 @@ end
 --#region PI / normalize parameters.
 
 -- take parameters.
-xX = tonumber(axis_X[1]) or tonumber(PI.xX) or xX;
-xY = tonumber(axis_X[2]) or tonumber(PI.xY) or xY;
+xX = tonumber(axis_X[1]) ?? tonumber(PI.xX) ?? xX;
+xY = tonumber(axis_X[2]) ?? tonumber(PI.xY) ?? xY;
 stretch_X = basic_s.PI.as_bool(PI.stretch_X, stretch_X);
-yX = tonumber(axis_Y[1]) or tonumber(PI.yX) or yX;
-yY = tonumber(axis_Y[2]) or tonumber(PI.yY) or yY;
+yX = tonumber(axis_Y[1]) ?? tonumber(PI.yX) ?? yX;
+yY = tonumber(axis_Y[2]) ?? tonumber(PI.yY) ?? yY;
 stretch_Y = basic_s.PI.as_bool(PI.stretch_Y, stretch_Y);
 move_center = basic_s.PI.as_bool(PI.move_center, move_center);
 
@@ -80,13 +80,13 @@ if not stretch_X then
 	local l = (xX ^ 2 + xY ^ 2) ^ 0.5;
 	if l <= 0 then xX, xY, l = 1, 0, 1 end
 	l = l ^ -1 * w / 2;
-	xX, xY = l * xX, l * xY;
+	xX *= l; xY *= l;
 end
 if not stretch_Y then
 	local l = (yX ^ 2 + yY ^ 2) ^ 0.5;
 	if l <= 0 then yX, yY, l = 0, 1, 1 end
 	l = l ^ -1 * h / 2;
-	yX, yY = l * yX, l * yY;
+	yX *= l; yY *= l;
 end
 
 --#endregion PI / normalize parameters.
@@ -103,9 +103,10 @@ assert(obj.copybuffer("object", "tempbuffer"));
 -- adjust the center.
 if not move_center then
 	local cx, cy, _ = obj.getvalue("center");
-	cx, cy = cx + obj.cx, cy + obj.cy;
-	local Cx, Cy =
+	cx += obj.cx; cy += obj.cy;
+	const Cx, Cy =
 		xX * 2 * cx / w - yX * 2 * cy / h,
 		xY * 2 * cx / w - yY * 2 * cy / h;
-	obj.cx, obj.cy = obj.cx + Cx - cx, obj.cy + Cy - cy;
+	obj.cx += Cx - cx;
+	obj.cy += Cy - cy;
 end

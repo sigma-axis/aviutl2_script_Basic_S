@@ -74,15 +74,15 @@ local PI = {}
 --[[pixelshader@inv_mask:
 ---$include "inv_mask.hlsl"
 ]]
-local obj, math, tonumber = obj, math, tonumber;
-local basic_s = require("Basic_S");
+const obj, math, tonumber = obj, math, tonumber;
+const basic_s = require("Basic_S");
 
 -- set anchors.
 if not move_center and obj.getoption("gui") then
 	local cx, cy = 0, 0;
 	if center_based then
 		cx, cy = obj.getvalue("center");
-		cx, cy = cx + obj.cx, cy + obj.cy;
+		cx += obj.cx; cy += obj.cy;
 	end
 	obj.setanchor("X,Y", 0, "line", "offset", cx, cy);
 end
@@ -90,13 +90,13 @@ end
 --#region PI / normalize parameters.
 
 -- take parameters.
-X = tonumber(PI.X) or X;
-Y = tonumber(PI.Y) or Y;
-width = tonumber(PI.width) or width;
-align_x = tonumber(PI.align_x) or align_x;
+X = tonumber(PI.X) ?? X;
+Y = tonumber(PI.Y) ?? Y;
+width = tonumber(PI.width) ?? width;
+align_x = tonumber(PI.align_x) ?? align_x;
 x_enabled = basic_s.PI.as_bool(PI.x_enabled, x_enabled);
-height = tonumber(PI.height) or height;
-align_y = tonumber(PI.align_y) or align_y;
+height = tonumber(PI.height) ?? height;
+align_y = tonumber(PI.align_y) ?? align_y;
 y_enabled = basic_s.PI.as_bool(PI.y_enabled, y_enabled);
 move_center = basic_s.PI.as_bool(PI.move_center, move_center);
 center_based = basic_s.PI.as_bool(PI.center_based, center_based);
@@ -106,8 +106,8 @@ inverted_mask = basic_s.PI.as_bool(PI.inverted_mask, inverted_mask);
 -- normalize parameters.
 if center_based then
 	local cx, cy, _ = obj.getvalue("center");
-	cx, cy = cx + obj.cx, cy + obj.cy;
-	X, Y = X + cx, Y + cy;
+	cx += obj.cx; cy += obj.cy;
+	X += cx; Y += cy;
 end
 width = math.max(math.floor(0.5 + width), 1);
 height = math.max(math.floor(0.5 + height), 1);
@@ -133,6 +133,6 @@ if inverted_mask then
 
 	-- adjust the center.
 	if move_center then
-		obj.cx, obj.cy = obj.cx + (R - L) / 2, obj.cy + (B - T) / 2;
+		obj.cx += (R - L) / 2; obj.cy += (B - T) / 2;
 	end
 else basic_s.add_canvas_size(L, R, T, B, move_center, fill_blank) end

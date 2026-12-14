@@ -23,30 +23,30 @@ local cache_name = "my_cache"
 ---$value:PI
 local PI = {}
 
-local obj, type = obj, type;
+const obj, type = obj, type;
 
 --#region PI
 
 -- take parameters.
 if PI.buffer_type then
-	local name2num = {
+	const name2num = {
 		["仮想バッファ"] = 0, ["一時キャッシュ"] = 1,
 		["フレームバッファ"] = 2, ["直前オブジェクト"] = 3,
 	};
-	buffer_type = name2num[PI.buffer_type] or buffer_type;
+	buffer_type = name2num[PI.buffer_type] ?? buffer_type;
 end
 if type(PI.cache_name) == "string" then cache_name = PI.cache_name end
 
 --#endregion PI
 
 -- determine the buffer name.
-local buff_name =
-	buffer_type == 0 and "tempbuffer" or
-	buffer_type == 2 and "framebuffer" or
-	buffer_type == 3 and "before" or
-	("cache:"..cache_name);
+const buff_name =
+	buffer_type == 0 ? "tempbuffer" :
+	buffer_type == 2 ? "framebuffer" :
+	buffer_type == 3 ? "before" :
+	"cache:"..cache_name;
 
 -- load it.
 if buffer_type == 1 then
 	assert(obj.copybuffer("object", buff_name));
-else local _ = obj.load(buff_name) end
+else assert(obj.load(buff_name)) end

@@ -56,21 +56,21 @@ local PI = {}
 --[[pixelshader@unweight_luma:
 ---$include "unweight_luma.hlsl"
 ]]
-local obj, math, tonumber = obj, math, tonumber;
-local basic_s = require("Basic_S");
+const obj, math, tonumber = obj, math, tonumber;
+const basic_s = require("Basic_S");
 
 --#region PI / normalize parameters.
 
 -- take parameters.
-range = tonumber(PI.range) or range;
-aspect = tonumber(PI.aspect) or aspect;
-luma_weight = tonumber(PI.luma_weight) or luma_weight;
+range = tonumber(PI.range) ?? range;
+aspect = tonumber(PI.aspect) ?? aspect;
+luma_weight = tonumber(PI.luma_weight) ?? luma_weight;
 fixed_size = basic_s.PI.as_bool(PI.fixed_size, fixed_size);
 if PI.distribution then
-	local name2num = {
+	const name2num = {
 		["矩形分布"] = 0, ["三角分布"] = 1, ["ガウス分布"] = 2
 	};
-	distribution = name2num[PI.distribution] or distribution;
+	distribution = name2num[PI.distribution] ?? distribution;
 end
 
 -- normalize parameters.
@@ -84,5 +84,5 @@ distribution = math.min(math.max(math.floor(0.5 + distribution), 0), 2);
 --#endregion PI / normalize parameters.
 
 -- pass to core.
-local range_x, range_y = basic_s.size_from_aspect(range, -aspect); -- intentionally negated.
+const range_x, range_y = basic_s.size_from_aspect(range, -aspect); -- intentionally negated.
 basic_s.effect.prec_blur(range_x, range_y, luma_weight, fixed_size, distribution);

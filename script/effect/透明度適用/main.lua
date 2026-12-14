@@ -12,7 +12,7 @@ local apply_former = false
 --[[pixelshader@const_alpha:
 ---$include "const_alpha.hlsl"
 ]]
-local basic_s = require("Basic_S");
+const basic_s = require("Basic_S");
 alpha = math.min(math.max(1 - alpha / 100, 0), 2);
 if apply_former then obj.alpha, alpha = 1, alpha * obj.alpha end
 basic_s.apply_alpha(alpha);

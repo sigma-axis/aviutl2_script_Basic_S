@@ -28,18 +28,18 @@ local PI = {}
 --[[pixelshader@clip_color:
 ---$include "clip_color.hlsl"
 ]]
-local obj, math, type = obj, math, type;
+const obj, math, type = obj, math, type;
 
 --#region PI / normalize parameters.
 
 -- take parameters.
 if type(PI.c_mode) == "string" then
-	local name2num = { ["足切り頭打ち"] = 0, ["色差縮小(標準)"] = 1, ["色差縮小(改)"] = 2, };
-	c_mode = name2num[PI.c_mode] or c_mode;
+	const name2num = { ["足切り頭打ち"] = 0, ["色差縮小(標準)"] = 1, ["色差縮小(改)"] = 2, };
+	c_mode = name2num[PI.c_mode] ?? c_mode;
 end
 if type(PI.a_mode) == "string" then
-	local name2num = { ["頭打ち"] = 0, ["超過分縮小"] = 1, ["最大保証+頭打ち"] = 2, ["最大保証+超過分縮小"] = 3, };
-	a_mode = name2num[PI.a_mode] or a_mode;
+	const name2num = { ["頭打ち"] = 0, ["超過分縮小"] = 1, ["最大保証+頭打ち"] = 2, ["最大保証+超過分縮小"] = 3, };
+	a_mode = name2num[PI.a_mode] ?? a_mode;
 end
 
 -- normalize parameters.
@@ -50,7 +50,7 @@ a_mode = math.min(math.max(math.floor(0.5 + a_mode), 0), 3);
 
 -- apply shader.
 obj.pixelshader("clip_color", "object", "object", {
-	a_mode < 2 and 0 or 1,
-	a_mode % 2 == 0 and 0 or 1,
+	a_mode < 2 ? 0 : 1,
+	a_mode % 2 == 0 ? 0 : 1,
 	c_mode,
 });

@@ -106,8 +106,8 @@ local move_y = 0
 ---$value:PI
 local PI = {}
 
-local obj, math, tonumber, type = obj, math, tonumber, type;
-local basic_s = require("Basic_S");
+const obj, math, tonumber, type = obj, math, tonumber, type;
+const basic_s = require("Basic_S");
 
 -- set anchors.
 if obj.getoption("gui") then
@@ -117,10 +117,10 @@ end
 --#region PI / normalize parameters
 
 -- take parameters.
-local function as_pair(c, v)
+const function as_pair(c, v)
 	if type(c) == "number" then return c, c;
 	elseif type(c) == "table" then
-		local x, y = tonumber(c[1]), tonumber(c[2]);
+		const x, y = tonumber(c[1]), tonumber(c[2]);
 		if x and y then return x, y end
 	end
 	return v, v;
@@ -129,21 +129,24 @@ local pad_L, pad_R = as_pair(PI.pad_X, pad_X);
 local pad_T, pad_B = as_pair(PI.pad_Y, pad_Y);
 clip = math.min(math.max(math.floor(0.5 + clip), 0), 2);
 if type(PI.clip) == "string" then
-	clip = ({ ["なし"] = 0, ["あり"] = 1, ["ライン内"] = 2 })[PI.clip] or clip;
+	const name2num = {
+		["なし"] = 0, ["あり"] = 1, ["ライン内"] = 2,
+	};
+	clip = name2num[PI.clip] ?? clip;
 end
-line = tonumber(PI.line) or line;
+line = tonumber(PI.line) ?? line;
 inclusive = basic_s.PI.as_bool(PI.inclusive, inclusive);
 square = basic_s.PI.as_bool(PI.square, square);
-color = tonumber(PI.color) or color;
-file_image = type(PI.file_image) == "string" and PI.file_image or file_image;
-line_x, line_y = tonumber(PI.line_x) or line_x, tonumber(PI.line_y) or line_y;
-alpha = tonumber(PI.alpha) or alpha;
-color_back = tonumber(PI.color_back) or color_back;
-file_back = type(PI.file_back) == "string" and PI.file_back or file_back;
-back_x, back_y = tonumber(PI.back_x) or back_x, tonumber(PI.back_y) or back_y;
-alpha_back = tonumber(PI.alpha_back) or alpha_back;
-alpha_front = tonumber(PI.alpha_front) or alpha_front;
-move_x, move_y = tonumber(PI.move_x) or move_x, tonumber(PI.move_y) or move_y;
+color = tonumber(PI.color) ?? color;
+file_image = type(PI.file_image) == "string" ? PI.file_image : file_image;
+line_x, line_y = tonumber(PI.line_x) ?? line_x, tonumber(PI.line_y) ?? line_y;
+alpha = tonumber(PI.alpha) ?? alpha;
+color_back = tonumber(PI.color_back) ?? color_back;
+file_back = type(PI.file_back) == "string" ? PI.file_back : file_back;
+back_x, back_y = tonumber(PI.back_x) ?? back_x, tonumber(PI.back_y) ?? back_y;
+alpha_back = tonumber(PI.alpha_back) ?? alpha_back;
+alpha_front = tonumber(PI.alpha_front) ?? alpha_front;
+move_x, move_y = tonumber(PI.move_x) ?? move_x, tonumber(PI.move_y) ?? move_y;
 
 -- normalize parameters.
 pad_L = math.floor(0.5 + pad_L);
@@ -152,17 +155,17 @@ pad_T = math.floor(0.5 + pad_T);
 pad_B = math.floor(0.5 + pad_B);
 clip = math.min(math.max(math.floor(0.5 + clip), 0), 2);
 line = math.max(line, -500);
-color = math.floor(0.5 + color) % 2 ^ 24;
+color = math.floor(0.5 + color) & 0xffffff;
 line_x, line_y = math.floor(0.5 + line_x), math.floor(0.5 + line_y);
 alpha = math.min(math.max(1 - alpha / 100, 0), 1);
-color_back = math.floor(0.5 + color_back) % 2 ^ 24;
+color_back = math.floor(0.5 + color_back) & 0xffffff;
 back_x, back_y = math.floor(0.5 + back_x), math.floor(0.5 + back_y);
 alpha_back = math.min(math.max(1 - alpha_back / 100, 0), 1);
 alpha_front = math.min(math.max(1 - alpha_front / 100, 0), 1);
 move_x, move_y = math.floor(0.5 + move_x), math.floor(0.5 + move_y);
 
-pad_L, pad_R = pad_L - move_x, pad_R + move_x;
-pad_T, pad_B = pad_T - move_y, pad_B + move_y;
+pad_L -= move_x; pad_R += move_x;
+pad_T -= move_y; pad_B += move_y;
 
 --#endregion PI / normalize parameters
 
@@ -180,14 +183,13 @@ local dx, dy = 0, 0 do
 	-- unlike ellipses, rhombus has slopes at corners.
 	if line < 0 then
 		line = -line;
-		W, H = W + 2 * dx, H + 2 * dy;
-		local l = line * (W ^ 2 + H ^ 2) ^ 0.5;
+		W += 2 * dx; H += 2 * dy;
+		const l = line * (W ^ 2 + H ^ 2) ^ 0.5;
 		dx, dy = dx + l / H, dy + l / W;
 	end
 end
-pad_L, pad_R = dx + pad_L, dx + pad_R;
-pad_T, pad_B = dy + pad_T, dy + pad_B;
-local big_radius = math.max(
+pad_L += dx; pad_R += dx; pad_T += dy; pad_B += dy;
+const big_radius = math.max(
 	math.max(pad_L, 0) + obj.w + math.max(pad_R, 0),
 	math.max(pad_T, 0) + obj.h + math.max(pad_B, 0)) + 1;
 local radii =  { big_radius, big_radius };

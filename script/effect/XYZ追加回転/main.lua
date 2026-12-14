@@ -39,16 +39,16 @@ local grouped = true
 ---$value:PI
 local PI = {}
 
-local math, tonumber = math, tonumber;
-local basic_s = require("Basic_S");
+const math, tonumber = math, tonumber;
+const basic_s = require("Basic_S");
 
 --#region PI / normalize parameters.
 
 -- take parameters.
-X = tonumber(PI.X) or X;
-Y = tonumber(PI.Y) or Y;
-Z = tonumber(PI.Z) or Z;
-intensity = tonumber(PI.intensity) or intensity;
+X = tonumber(PI.X) ?? X;
+Y = tonumber(PI.Y) ?? Y;
+Z = tonumber(PI.Z) ?? Z;
+intensity = tonumber(PI.intensity) ?? intensity;
 draw = basic_s.PI.as_bool(PI.draw, draw);
 grouped = basic_s.PI.as_bool(PI.grouped, grouped);
 
@@ -56,17 +56,17 @@ grouped = basic_s.PI.as_bool(PI.grouped, grouped);
 X = 2 * math.pi * ((X / 360) % 1);
 Y = 2 * math.pi * ((Y / 360) % 1);
 Z = 2 * math.pi * ((Z / 360) % 1);
-intensity = intensity / 100;
+intensity /= 100;
 
 --#endregion PI / normalize parameters.
 
 if (intensity == 0 or (X == 0 and Y == 0 and Z == 0)) and not draw then return end
 
 -- determine the quaternion that represents this rotation.
-local qr, qi, qj, qk = basic_s.quat.euler_to_quat(X, Y, Z);
+const qr, qi, qj, qk = basic_s.quat.euler_to_quat(X, Y, Z);
 local angle = 2 * math.atan2((qi ^ 2 + qj ^ 2 + qk ^ 2) ^ 0.5, qr);
-angle = angle * intensity;
 
+angle *= intensity;
 if angle ~= 0 or draw then
 	-- pass to core.
 	basic_s.effect.rotate_any_axis(angle, qi, qj, qk, draw, grouped, false);

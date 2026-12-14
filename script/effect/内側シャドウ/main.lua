@@ -72,8 +72,8 @@ local PI = {}
 --[[pixelshader@recol_one:
 ---$include "recol_one.hlsl"
 ]]
-local obj, math, tonumber, type, assert = obj, math, tonumber, type, assert;
-local basic_s = require("Basic_S");
+const obj, math, tonumber, type, assert = obj, math, tonumber, type, assert;
+const basic_s = require("Basic_S");
 
 -- set anchors.
 if #file_image >= 4 and obj.getoption("gui") then
@@ -83,20 +83,20 @@ end
 --#region PI / normalize parameters.
 
 -- take parameters.
-X = tonumber(PI.X) or X;
-Y = tonumber(PI.Y) or Y;
-alpha = tonumber(PI.alpha) or alpha;
-blur = tonumber(PI.blur) or blur;
-color = tonumber(PI.color) or color;
-file_image = type(PI.file_image) == "string" and PI.file_image or file_image;
-img_X = tonumber(PI.img_X) or img_X;
-img_Y = tonumber(PI.img_Y) or img_Y;
-local blend_name = basic_s.PI.blend_mode(PI.blend, blend);
+X = tonumber(PI.X) ?? X;
+Y = tonumber(PI.Y) ?? Y;
+alpha = tonumber(PI.alpha) ?? alpha;
+blur = tonumber(PI.blur) ?? blur;
+color = tonumber(PI.color) ?? color;
+file_image = type(PI.file_image) == "string" ? PI.file_image : file_image;
+img_X = tonumber(PI.img_X) ?? img_X;
+img_Y = tonumber(PI.img_Y) ?? img_Y;
+const blend_name = basic_s.PI.blend_mode(PI.blend, blend);
 
 -- normalize parameters.
 alpha = math.min(math.max(alpha / 100, 0), 1);
 blur = math.max(blur, 0);
-color = math.floor(0.5 + color) % 2 ^ 24;
+color = math.floor(0.5 + color) & 0xffffff;
 img_X = math.floor(0.5 + img_X);
 img_Y = math.floor(0.5 + img_Y);
 local has_image = #file_image >= 4;
@@ -104,7 +104,7 @@ local has_image = #file_image >= 4;
 --#endregion PI / normalize parameters.
 
 -- prepare for blending.
-local cache_name, w, h = "cache:basic_s/inner_shadow/obj", obj.w, obj.h;
+const cache_name, w, h = "cache:basic_s/inner_shadow/obj", obj.w, obj.h;
 assert(obj.copybuffer(cache_name, "object"));
 if blur > 0 then basic_s.effect.prec_blur(blur, blur, 0, false, 1) end
 if X ~= 0 or Y ~= 0 or blur > 0 then
@@ -117,7 +117,7 @@ else assert(obj.copybuffer("tempbuffer", "object")) end
 
 -- color the blurred shape.
 if has_image then
-	local obj_props = basic_s.save_obj_props();
+	const obj_props = basic_s.save_obj_props();
 	if obj.load("image", file_image) then
 		obj.pixelshader("recol_img", "tempbuffer", { "tempbuffer", "object" }, {
 			math.floor((w - obj.w) / 2) + img_X + X, math.floor((h - obj.h) / 2) + img_Y + Y;
@@ -129,7 +129,7 @@ if has_image then
 	basic_s.load_obj_props(obj_props);
 end
 if not has_image then
-	local r, g, b, a = basic_s.rgba_color_opt(color);
+	const r, g, b, a = basic_s.rgba_color_opt(color);
 	obj.pixelshader("recol_one", "object", "tempbuffer", { r, g, b, a });
 end
 
@@ -138,7 +138,7 @@ obj.pixelshader("unalpha@合成@Basic_S", "tempbuffer", cache_name);
 
 -- draw using the selected blend mode.
 obj.setoption("drawtarget", "tempbuffer");
-local prev_blend = obj.getoption("blend");
+const prev_blend = obj.getoption("blend");
 obj.setoption("blend", blend_name);
 obj.draw(0, 0, 0, 1, alpha);
 obj.setoption("blend", prev_blend);

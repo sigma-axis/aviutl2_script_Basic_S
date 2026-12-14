@@ -51,28 +51,28 @@ local align_y = 0
 ---$value:PI
 local PI = {}
 
-local obj, math, tonumber = obj, math, tonumber;
-local basic_s = require("Basic_S");
+const obj, math, tonumber = obj, math, tonumber;
+const basic_s = require("Basic_S");
 
 --#region PI / normalize parameters.
 
 -- take parameters.
-width = tonumber(PI.width) or width;
-height = tonumber(PI.height) or height;
-line = tonumber(PI.line) or line;
-color = tonumber(PI.color) or color;
-color_back = tonumber(PI.color_back) or color_back;
-alpha_back = tonumber(PI.alpha_back) or alpha_back;
+width = tonumber(PI.width) ?? width;
+height = tonumber(PI.height) ?? height;
+line = tonumber(PI.line) ?? line;
+color = tonumber(PI.color) ?? color;
+color_back = tonumber(PI.color_back) ?? color_back;
+alpha_back = tonumber(PI.alpha_back) ?? alpha_back;
 circle = basic_s.PI.as_bool(PI.circle, circle);
-align_x = tonumber(PI.align_x) or align_x;
-align_y = tonumber(PI.align_y) or align_y;
+align_x = tonumber(PI.align_x) ?? align_x;
+align_y = tonumber(PI.align_y) ?? align_y;
 
 -- normalize parameters.
 width = math.max(math.floor(0.5 + width), 0);
 height = math.max(math.floor(0.5 + height), 0);
 line = math.max(line, 0);
-color = math.floor(0.5 + color) % 2 ^ 24;
-color_back = math.floor(0.5 + color_back) % 2 ^ 24;
+color = math.floor(0.5 + color) & 0xffffff;
+color_back = math.floor(0.5 + color_back) & 0xffffff;
 alpha_back = math.min(math.max(1 - alpha_back / 100, 0), 1);
 align_x = math.min(math.max(align_x / 100, -1), 1);
 align_y = math.min(math.max(align_y / 100, -1), 1);
@@ -82,8 +82,8 @@ if circle then height = width end
 --#endregion PI / normalize parameters.
 
 -- pass to core.
-local big_radius = math.max(width, height) + 1;
-local r =  { big_radius, big_radius };
+const big_radius = math.max(width, height) + 1;
+const r =  { big_radius, big_radius };
 basic_s.object.round_rect(width, height, line,
 	color, color_back, alpha_back,
 	{ r, r, r, r }, { 0, 0, 0, 0 }, false);

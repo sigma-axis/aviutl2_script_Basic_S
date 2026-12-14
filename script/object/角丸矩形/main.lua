@@ -94,38 +94,38 @@ local PI = {}
 --[[pixelshader@combine:
 ---$include "combine.hlsl"
 ]]
-local obj, math, tonumber = obj, math, tonumber;
-local basic_s = require("Basic_S");
+const obj, math, tonumber = obj, math, tonumber;
+const basic_s = require("Basic_S");
 
 -- take parameters.
 aspect = math.min(math.max(aspect / 100, -1), 1);
 local radii, shapes = {
 	{ basic_s.size_from_aspect(radius, aspect) },
-	{ basic_s.size_from_aspect(uniform and radius or r_RT, aspect) },
-	{ basic_s.size_from_aspect(uniform and radius or r_RB, aspect) },
-	{ basic_s.size_from_aspect(uniform and radius or r_LB, aspect) },
+	{ basic_s.size_from_aspect(uniform ? radius : r_RT, aspect) },
+	{ basic_s.size_from_aspect(uniform ? radius : r_RB, aspect) },
+	{ basic_s.size_from_aspect(uniform ? radius : r_LB, aspect) },
 }, { shape, shape, shape, shape };
 
 --#region PI / normalize parameters.
 
-width = tonumber(PI.width) or width;
-height = tonumber(PI.height) or height;
-line = tonumber(PI.line) or line;
-color = tonumber(PI.color) or color;
-color_back = tonumber(PI.color_back) or color_back;
-alpha_back = tonumber(PI.alpha_back) or alpha_back;
+width = tonumber(PI.width) ?? width;
+height = tonumber(PI.height) ?? height;
+line = tonumber(PI.line) ?? line;
+color = tonumber(PI.color) ?? color;
+color_back = tonumber(PI.color_back) ?? color_back;
+alpha_back = tonumber(PI.alpha_back) ?? alpha_back;
 radii = basic_s.PI.corner_radii(PI.radii, radii);
 shapes = basic_s.PI.corner_shape(PI.shapes, shapes);
-align_x = tonumber(PI.align_x) or align_x;
-align_y = tonumber(PI.align_y) or align_y;
+align_x = tonumber(PI.align_x) ?? align_x;
+align_y = tonumber(PI.align_y) ?? align_y;
 fixed_aspect = basic_s.PI.as_bool(PI.fixed_aspect, fixed_aspect);
 
 -- normalize parameters.
 width = math.max(math.floor(0.5 + width), 0);
 height = math.max(math.floor(0.5 + height), 0);
 line = math.max(line, 0);
-color = math.floor(0.5 + color) % 2 ^ 24;
-color_back = math.floor(0.5 + color_back) % 2 ^ 24;
+color = math.floor(0.5 + color) & 0xffffff;
+color_back = math.floor(0.5 + color_back) & 0xffffff;
 alpha_back = math.min(math.max(1 - alpha_back / 100, 0), 1);
 align_x = math.min(math.max(align_x / 100, -1), 1);
 align_y = math.min(math.max(align_y / 100, -1), 1);

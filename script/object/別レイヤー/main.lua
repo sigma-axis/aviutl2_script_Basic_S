@@ -36,32 +36,32 @@ local alpha = false
 ---$value:PI
 local PI = {}
 
-local obj, tonumber = obj, tonumber;
-local basic_s = require("Basic_S");
+const obj, tonumber = obj, tonumber;
+const basic_s = require("Basic_S");
 
 --#region PI / normalize parameters.
 
 -- take parameters.
 if PI.index_base then
-	local name2num = {
+	const name2num = {
 		["絶対指定"] = 0, ["相対指定"] = 1,
 	};
-	index_base = name2num[PI.index_base] or index_base;
+	index_base = name2num[PI.index_base] ?? index_base;
 end
-index = tonumber(PI.index) or tonumber(index) or -1;
+index = tonumber(PI.index) ?? tonumber(index) ?? -1;
 effect = basic_s.PI.as_bool(PI.effect, effect);
 position = basic_s.PI.as_bool(PI.position, position);
 rotation = basic_s.PI.as_bool(PI.rotation, rotation);
 alpha = basic_s.PI.as_bool(PI.alpha, alpha);
 
 -- normalize parameters.
-if index_base == 1 then index = obj.layer + index end
+if index_base == 1 then index += obj.layer end
 if index == obj.layer or index <= 0 then return end -- invalid layer index.
 
 --#endregion PI / normalize parameters.
 
 -- load the layer.
-local gv, hdr = obj.getvalue, "layer"..index;
+const gv, hdr = obj.getvalue, "layer"..index;
 if not gv(hdr) then return end -- no object on the layer.
 obj.load("layer", index, effect);
 if obj.w <= 0 or obj.h <= 0 then return end -- failed to load the layer.
@@ -70,15 +70,17 @@ if obj.w <= 0 or obj.h <= 0 then return end -- failed to load the layer.
 -- note that fields like `obj.ox` are initialized to default,
 -- even if the object on the target layer had modified them.
 if position then
+	---@diagnostic disable-next-line: assign-type-mismatch
 	obj.ox, obj.oy, obj.oz = gv(hdr..".pos");
+	---@diagnostic disable-next-line: assign-type-mismatch
 	obj.cx, obj.cy, obj.cz = gv(hdr..".center");
 end
 if rotation then
 	-- apply the rotation (before the rotation of this object).
 	local rx, ry, rz = gv(hdr..".angle");
-	rx, ry, rz = math.pi / 180 * rx, math.pi / 180 * ry, math.pi / 180 * rz;
+	rx *= math.pi / 180; ry *= math.pi / 180; rz *= math.pi / 180;
 	local Rx, Ry, Rz = gv("angle");
-	Rx, Ry, Rz = math.pi / 180 * Rx, math.pi / 180 * Ry, math.pi / 180 * Rz;
+	Rx *= math.pi / 180; Ry *= math.pi / 180; Rz *= math.pi / 180;
 	local qr, qi, qj, qk = basic_s.quat.euler_to_quat(Rx, Ry, Rz);
 	rx, ry, rz = basic_s.quat.quat_to_euler(basic_s.quat.mul(
 		qr, qi, qj, qk,
@@ -89,8 +91,10 @@ if rotation then
 		180 / math.pi * (rz - Rz);
 
 	-- apply the scaling.
+	---@diagnostic disable-next-line: assign-type-mismatch
 	obj.sx, obj.sy, obj.sz = gv(hdr..".scale");
 end
 if alpha then
+	---@diagnostic disable-next-line: assign-type-mismatch
 	obj.alpha = gv(hdr..".alpha");
 end

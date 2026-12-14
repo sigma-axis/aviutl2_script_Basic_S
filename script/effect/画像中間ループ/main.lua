@@ -130,8 +130,8 @@ local PI = {}
 --[[pixelshader@mid_loop:
 ---$include "mid_loop.hlsl"
 ]]
-local obj, math, tonumber = obj, math, tonumber;
-local basic_s = require("Basic_S");
+const obj, math, tonumber = obj, math, tonumber;
+const basic_s = require("Basic_S");
 
 -- set anchors.
 if (loop_x ~= 3 or loop_y ~= 3) and obj.getoption("gui") then
@@ -141,18 +141,18 @@ end
 --#region PI / normalize parameters.
 
 -- take parameters.
-width = tonumber(PI.width) or width;
-height = tonumber(PI.height) or height;
-margin_u = tonumber(PI.margin_u) or margin_u;
-margin_d = tonumber(PI.margin_d) or margin_d;
-margin_l = tonumber(PI.margin_l) or margin_l;
-margin_r = tonumber(PI.margin_r) or margin_r;
-offset_x = tonumber(PI.offset_x) or offset_x;
-offset_y = tonumber(PI.offset_y) or offset_y;
-align_x = tonumber(PI.align_x) or align_x;
-align_y = tonumber(PI.align_y) or align_y;
-pivot_x = tonumber(PI.pivot_x) or pivot_x;
-pivot_y = tonumber(PI.pivot_y) or pivot_y;
+width = tonumber(PI.width) ?? width;
+height = tonumber(PI.height) ?? height;
+margin_u = tonumber(PI.margin_u) ?? margin_u;
+margin_d = tonumber(PI.margin_d) ?? margin_d;
+margin_l = tonumber(PI.margin_l) ?? margin_l;
+margin_r = tonumber(PI.margin_r) ?? margin_r;
+offset_x = tonumber(PI.offset_x) ?? offset_x;
+offset_y = tonumber(PI.offset_y) ?? offset_y;
+align_x = tonumber(PI.align_x) ?? align_x;
+align_y = tonumber(PI.align_y) ?? align_y;
+pivot_x = tonumber(PI.pivot_x) ?? pivot_x;
+pivot_y = tonumber(PI.pivot_y) ?? pivot_y;
 unit_x = basic_s.PI.inner_loop_size(PI.unit_x, unit_x);
 unit_y = basic_s.PI.inner_loop_size(PI.unit_y, unit_y);
 loop_x = basic_s.PI.inner_loop_mode(PI.loop_x, loop_x);

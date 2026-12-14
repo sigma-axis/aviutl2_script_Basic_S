@@ -11,8 +11,9 @@ local ils_module do
 	const function load_ils()
 		const least_ils_ver = tonumber(("${LEAST_INLINE_SCENE_S_VERSION_STRING}"):match("^v([%d%.]*)"));
 		const c, m = pcall(obj.module, "InlineScene_S");
-		if c ? (tonumber(m.version():match("^v([%d%.]*)") ?? -1) < least_ils_ver)
-			: (m == "module not found") then
+		if c ?
+			(tonumber(m.version():match("^v([%d%.]*)") ?? -1) < least_ils_ver) :
+			(m == "module not found") then
 			error_mes = [[InlineScene_S ${LEAST_INLINE_SCENE_S_VERSION_STRING} 以降が必要です！]];
 		elseif not c then error_mes = m;
 		else
@@ -42,7 +43,7 @@ end
 ---@param z number? 第 3 成分 (3 次元以上).
 ---@param w number? 第 4 成分 (4 次元).
 ---@return number x1, number ... 正規化したベクトルの各成分．
-local function vector_normalize(x, y, z, w)
+const function vector_normalize(x, y, z, w)
 	if w then
 		local l = (x ^ 2 + y ^ 2 + z ^ 2 + w ^ 2) ^ 0.5;
 		if l > 0 then return x / l, y / l, z / l, w / l;
@@ -56,7 +57,7 @@ local function vector_normalize(x, y, z, w)
 		if l > 0 then return x / l, y / l;
 		else return 0, 0 end
 	else
-		return x > 0 and 1 or x < 0 and -1 or 0;
+		return x > 0 ? 1 : x < 0 ? -1 : 0;
 	end
 end
 
@@ -70,7 +71,7 @@ end
 ---@param qj2 number 右の四元数の j-虚部．
 ---@param qk2 number 右の四元数の k-虚部．
 ---@return number qr, number qi, number qj, number qk 計算結果のそれぞれ実部，i-虚部，j-虚部，k-虚部．
-local function quat_mult(qr1, qi1, qj1, qk1, qr2, qi2, qj2, qk2)
+const function quat_mult(qr1, qi1, qj1, qk1, qr2, qi2, qj2, qk2)
 	return
 		qr1 * qr2 - qi1 * qi2 - qj1 * qj2 - qk1 * qk2,
 		qr1 * qi2 + qi1 * qr2 + qj1 * qk2 - qk1 * qj2,
@@ -84,12 +85,12 @@ end
 ---@param qj number 四元数の j-虚部．
 ---@param qk number 四元数の k-虚部．
 ---@return number qr, number qi, number qj, number qk 計算結果のそれぞれ実部，i-虚部，j-虚部，k-虚部．正規化済みで `qr >= 0`.
-local function quat_power(x, qr, qi, qj, qk)
+const function quat_power(x, qr, qi, qj, qk)
 	local l = qi ^ 2 + qj ^ 2 + qk ^ 2;
 	if l <= 0 then return 1, 0, 0, 0 end
 	l = l ^ 0.5;
 	if qr < 0 then qr, qi, qj, qk = -qr, -qi, -qj, -qk end
-	local a = x * math_atan2(l, qr);
+	const a = x * math_atan2(l, qr);
 	local c, s = math_cos(a), math_sin(a);
 	if c < 0 then c, s = -c, -s end
 	return c, s * qi / l, s * qj / l, s * qk / l;
@@ -100,8 +101,8 @@ end
 ---@param ry number Y 軸回転角度，ラジアン単位．
 ---@param rz number Z 軸回転角度，ラジアン単位．
 ---@return number qr, number qi, number qj, number qk 計算結果のそれぞれ実部，i-虚部，j-虚部，k-虚部．正規化済みで `qr >= 0`. 回転は $Xi + Yj + Zk = q (xi + yj + zk) q ^ -1$ の形式．
-local function angle_euler_to_quat(rx, ry, rz)
-	local cx, sx, cy, sy, cz, sz =
+const function angle_euler_to_quat(rx, ry, rz)
+	const cx, sx, cy, sy, cz, sz =
 		math_cos(rx / 2), math_sin(rx / 2),
 		math_cos(ry / 2), math_sin(ry / 2),
 		math_cos(rz / 2), math_sin(rz / 2);
@@ -122,7 +123,7 @@ end
 ---@param axis_z number 回転軸の Z 成分．
 ---@param angle number 回転角度．ラジアン単位で指定．方向は，X 軸の回転だと Y > 0 の部分が Z > 0 に移動する方向に正．
 ---@return number qr, number qi, number qj, number qk 計算結果のそれぞれ実部，i-虚部，j-虚部，k-虚部．正規化済みで `qr >= 0`. 回転は $Xi + Yj + Zk = q (xi + yj + zk) q ^ -1$ の形式．
-local function angle_axis_to_quat(axis_x, axis_y, axis_z, angle)
+const function angle_axis_to_quat(axis_x, axis_y, axis_z, angle)
 	local l = axis_x ^ 2 + axis_y ^ 2 + axis_z ^ 2;
 	if l <= 0 then return 1, 0, 0, 0 end
 	l = l ^ 0.5;
@@ -133,7 +134,7 @@ end
 local angle_quat_to_euler do
 	-- determine the euler angles.
 	-- cf.) https://github.com/sigma-axis/sigma_aviutl_scripts/blob/79bce1098a69b1e8da7cb77811aa3356a411ee2d/sigma_rot_helper.lua#L80-L94
-	local function calc_angle(x1, y1, x2, y2)
+	const function calc_angle(x1, y1, x2, y2)
 		if x1 ^ 2 + y1 ^ 2 < x2 ^ 2 + y2 ^ 2 then x1, y1 = x2, y2 end
 		if x1 < 0 then x1, y1 = -x1, -y1 end
 		return 2 * math_atan2(y1, x1);
@@ -145,10 +146,10 @@ local angle_quat_to_euler do
 	---@param qk number 四元数の k-虚部．
 	---@return number rx, number ry, number rz X, Y, Z 軸それぞれの回転角度，ラジアン単位．回転は Z -> Y -> X の順に適用されるものとする．
 	function angle_quat_to_euler(qr, qi, qj, qk)
-		local Rx = math_atan2(
+		const Rx = math_atan2(
 			2 * (qr * qi - qj * qk),
 			qr ^ 2 - qi ^ 2 - qj ^ 2 + qk ^ 2);
-		local c, s = math_cos(Rx / 2), math_sin(Rx / 2);
+		const c, s = math_cos(Rx / 2), math_sin(Rx / 2);
 		qr, qi, qj, qk = -- (c - i s) x q
 			c * qr + s * qi,
 			c * qi - s * qr,
@@ -164,13 +165,13 @@ end
 ---@param qj number 四元数の j-虚部．
 ---@param qk number 四元数の k-虚部．
 ---@return number m11, number m12, number m13, number m21, number m22, number m23, number m31, number m32, number m33 計算結果の行列．X = m11 * x + m12 * y + m13 * z の形で変換する．
-local function angle_quat_to_matrix(qr, qi, qj, qk)
+const function angle_quat_to_matrix(qr, qi, qj, qk)
 	-- matrix that represents the transform:
 	--   Xi + Yj + Zk = q (xi + yj + zk) q ^ -1.
 	-- cf.) https://github.com/sigma-axis/sigma_aviutl_scripts/blob/79bce1098a69b1e8da7cb77811aa3356a411ee2d/sigma_rot_helper.lua#L107-L114
-	local R, I, J, K = qr ^ 2, qi ^ 2, qj ^ 2, qk ^ 2;
-	local ij, jk, ki = 2 * qi * qj, 2 * qj * qk, 2 * qk * qi;
-	local ri, rj, rk = 2 * qr * qi, 2 * qr * qj, 2 * qr * qk;
+	const R, I, J, K = qr ^ 2, qi ^ 2, qj ^ 2, qk ^ 2;
+	const ij, jk, ki = 2 * qi * qj, 2 * qj * qk, 2 * qk * qi;
+	const ri, rj, rk = 2 * qr * qi, 2 * qr * qj, 2 * qr * qk;
 
 	return
 		R + I - J - K, ij - rk, ki + rj,
@@ -182,8 +183,8 @@ end
 ---@param ry number Y 軸回転角度，ラジアン単位．
 ---@param rz number Z 軸回転角度，ラジアン単位．
 ---@return number m11, number m12, number m13, number m21, number m22, number m23, number m31, number m32, number m33 計算結果の行列．X = m11 * x + m12 * y + m13 * z の形で変換する．
-local function angle_euler_to_matrix(rx, ry, rz)
-	local cx, sx, cy, sy, cz, sz =
+const function angle_euler_to_matrix(rx, ry, rz)
+	const cx, sx, cy, sy, cz, sz =
 		math_cos(rx), math_sin(rx),
 		math_cos(ry), math_sin(ry),
 		math_cos(rz), math_sin(rz);
@@ -202,11 +203,11 @@ end
 ---@param qj number 四元数の j-虚部．
 ---@param qk number 四元数の k-虚部．
 ---@return number x, number y, number z 計算結果の座標．
-local function angle_quat_apply(x, y, z, qr, qi, qj, qk)
+const function angle_quat_apply(x, y, z, qr, qi, qj, qk)
 	-- local r;
 	-- r, x, y, z = quat_mult(qr, qi, qj, qk, quat_mult(0, x, y, z, qr, -qi, -qj, -qk));
 	-- return x, y, z;
-	local m11, m12, m13, m21, m22, m23, m31, m32, m33 = angle_quat_to_matrix(qr, qi, qj, qk);
+	const m11, m12, m13, m21, m22, m23, m31, m32, m33 = angle_quat_to_matrix(qr, qi, qj, qk);
 	return
 		m11 * x + m12 * y + m13 * z,
 		m21 * x + m22 * y + m23 * z,
@@ -220,8 +221,8 @@ end
 ---@param ry number Y 軸回転角度，ラジアン単位．
 ---@param rz number Z 軸回転角度，ラジアン単位．
 ---@return number x, number y, number z 計算結果の座標．
-local function angle_euler_apply(x, y, z, rx, ry, rz)
-	local cx, sx, cy, sy, cz, sz =
+const function angle_euler_apply(x, y, z, rx, ry, rz)
+	const cx, sx, cy, sy, cz, sz =
 		math_cos(rx), math_sin(rx),
 		math_cos(ry), math_sin(ry),
 		math_cos(rz), math_sin(rz);
@@ -273,7 +274,7 @@ local PI_choose_anchor_base, anchor_base_pos do
 	---@return anchor_base
 	function PI_choose_anchor_base(pi_value, gui_value)
 		if type(pi_value) == "string" then
-			gui_value = name2num[pi_value] or gui_value;
+			gui_value = name2num[pi_value] ?? gui_value;
 		end
 		return math_min(math_max(math_floor(0.5 + gui_value), 0), 9);
 	end
@@ -312,7 +313,7 @@ local PI_choose_corner_shape, PI_choose_corner_radii, normalize_corner_shape, no
 	---|`9` 正12角形(凹斜)
 	---|`10` スパイク
 	---|`11` スパイク(凹)
-	local shape_name2num = {
+	const shape_name2num = {
 		["円"] = 0, ["円(凹)"] = 1, ["菱形"] = 2, ["四角形(凹)"] = 3,
 		["正8角形"] = 4, ["正8角形(凹)"] = 5, ["正8角形(凹斜)"] = 6,
 		["正12角形"] = 7, ["正12角形(凹)"] = 8, ["正12角形(凹斜)"] = 9,
@@ -339,22 +340,22 @@ local PI_choose_corner_shape, PI_choose_corner_radii, normalize_corner_shape, no
 	---@return round_corners_shape_set
 	function PI_choose_corner_shape(pi_value, gui_value)
 		if type(pi_value) == "string" then
-			local n = shape_name2num[pi_value];
+			const n = shape_name2num[pi_value];
 			if n then gui_value = { n, n, n, n } end
 		elseif type(pi_value) == "table" then
 			for i = 1, 4 do
 				if type(pi_value[i]) == "string" then
-					gui_value[i] = shape_name2num[pi_value[i]] or gui_value[i];
+					gui_value[i] = shape_name2num[pi_value[i]] ?? gui_value[i];
 				end
 			end
 		end
 		return normalize_corner_shape(gui_value);
 	end
 
-	local function as_pair(c)
+	const function as_pair(c)
 		if type(c) == "number" then return c, c;
 		elseif type(c) == "table" then
-			local x, y = tonumber(c[1]), tonumber(c[2]);
+			const x, y = tonumber(c[1]), tonumber(c[2]);
 			if x and y then return x, y end
 		end
 		return nil;
@@ -377,15 +378,15 @@ local PI_choose_corner_shape, PI_choose_corner_radii, normalize_corner_shape, no
 	---@return round_corners_radii_set
 	function PI_choose_corner_radii(pi_value, gui_value)
 		if type(pi_value) == "number" then
-			local r = pi_value;
+			const r = pi_value;
 			gui_value = { { r, r }, { r, r }, { r, r }, { r, r } };
 		elseif type(pi_value) == "table" then
 			if pi_value.uniform then
-				local x, y = as_pair(pi_value.uniform);
+				const x, y = as_pair(pi_value.uniform);
 				if x then gui_value = { { x, y }, { x, y }, { x, y }, { x, y } } end
 			end
 			for i = 1, 4 do
-				local x, y = as_pair(pi_value[i]);
+				const x, y = as_pair(pi_value[i]);
 				if x then gui_value[i] = { x, y } end
 			end
 		end
@@ -399,7 +400,7 @@ local PI_choose_cut_move_interpolate do
 	---|`1` 半透明
 	---|`2` 補間
 	---|`3` 引き伸ばし
-	local name2num = { ["空白"] = 0, ["半透明"] = 1, ["補間"] = 2, ["引き伸ばし"] = 3, };
+	const name2num = { ["空白"] = 0, ["半透明"] = 1, ["補間"] = 2, ["引き伸ばし"] = 3, };
 
 	---PI でカットずらしの「余白処理」「重複処理」指定を適用する．
 	---このパラメタは次の形式で指定されているものとする:
@@ -410,7 +411,7 @@ local PI_choose_cut_move_interpolate do
 	---@return cut_move_interpolate
 	function PI_choose_cut_move_interpolate(pi_value, gui_value)
 		if type(pi_value) == "string" then
-			gui_value = name2num[pi_value] or gui_value;
+			gui_value = name2num[pi_value] ?? gui_value;
 		end
 		return math_min(math_max(math_floor(0.5 + gui_value), 0), 3);
 	end
@@ -429,7 +430,7 @@ local PI_choose_inner_loop_size, PI_choose_inner_loop_mode do
 	---|`8` 全体サイズ(下限)
 	---|`9` 全体サイズ(境界不連続)
 	---|`10` 全体サイズ(拡縮あり)
-	local size_name2num = { ["回数"] = 0, ["サイズ(近似)"] = 1, ["サイズ(上限)"] = 2, ["サイズ(下限)"] = 3, ["サイズ(境界不連続)"] = 4, ["サイズ(拡縮あり)"] = 5, ["全体サイズ(近似)"] = 6, ["全体サイズ(上限)"] = 7, ["全体サイズ(下限)"] = 8, ["全体サイズ(境界不連続)"] = 9, ["全体サイズ(拡縮あり)"] = 10, };
+	const size_name2num = { ["回数"] = 0, ["サイズ(近似)"] = 1, ["サイズ(上限)"] = 2, ["サイズ(下限)"] = 3, ["サイズ(境界不連続)"] = 4, ["サイズ(拡縮あり)"] = 5, ["全体サイズ(近似)"] = 6, ["全体サイズ(上限)"] = 7, ["全体サイズ(下限)"] = 8, ["全体サイズ(境界不連続)"] = 9, ["全体サイズ(拡縮あり)"] = 10, };
 	---PI で画像中間ループの「幅指定」「高さ指定」指定を適用する．
 	---このパラメタは次の形式で指定されているものとする:
 	---
@@ -439,7 +440,7 @@ local PI_choose_inner_loop_size, PI_choose_inner_loop_mode do
 	---@return inner_loop_size
 	function PI_choose_inner_loop_size(pi_value, gui_value)
 		if type(pi_value) == "string" then
-			gui_value = size_name2num[pi_value] or gui_value;
+			gui_value = size_name2num[pi_value] ?? gui_value;
 		end
 		return math_min(math_max(math_floor(0.5 + gui_value), 0), 10);
 	end
@@ -449,7 +450,7 @@ local PI_choose_inner_loop_size, PI_choose_inner_loop_mode do
 	---|`1` ミラー
 	---|`2` ミラー(半ピクセル端)
 	---|`3` 引き伸ばし
-	local mode_name2num = { ["ループ"] = 0, ["ミラー"] = 1, ["ミラー(半ピクセル端)"] = 2, ["引き伸ばし"] = 3, };
+	const mode_name2num = { ["ループ"] = 0, ["ミラー"] = 1, ["ミラー(半ピクセル端)"] = 2, ["引き伸ばし"] = 3, };
 	---PI で画像中間ループの「ループX」「ループY」指定を適用する．
 	---このパラメタは次の形式で指定されているものとする:
 	---
@@ -459,14 +460,14 @@ local PI_choose_inner_loop_size, PI_choose_inner_loop_mode do
 	---@return inner_loop_mode
 	function PI_choose_inner_loop_mode(pi_value, gui_value)
 		if type(pi_value) == "string" then
-			gui_value = mode_name2num[pi_value] or gui_value;
+			gui_value = mode_name2num[pi_value] ?? gui_value;
 		end
 		return math_min(math_max(math_floor(0.5 + gui_value), 0), 3);
 	end
 end
 
 local PI_choose_blend_mode do
-	local name2num, num2code = {
+	const name2num, num2code = {
 		["通常"] = 0, ["加算"] = 1, ["減算"] = 2, ["乗算"] = 3, ["スクリーン"] = 4, ["オーバーレイ"] = 5,
 		["比較(明)"] = 6, ["比較(暗)"] = 7, ["輝度"] = 8, ["色差"] = 9,
 		["陰影"] = 10, ["明暗"] = 11, ["差分"] = 12,
@@ -490,9 +491,9 @@ local PI_choose_blend_mode do
 	---@return string # 合成モードの名前．
 	function PI_choose_blend_mode(pi_value, gui_value)
 		if type(pi_value) == "string" then
-			gui_value = name2num[pi_value] or gui_value;
+			gui_value = name2num[pi_value] ?? gui_value;
 		end
-		return num2code[gui_value] or "none";
+		return num2code[gui_value] ?? "none";
 	end
 end
 
@@ -503,7 +504,7 @@ local PI_choose_tile_mode, PI_choose_composite_mode, is_composite_fixed_size do
 	---|`2` 縦
 	---|`3` 縦横
 
-	local tile_name2num = {
+	const tile_name2num = {
 		["なし"] = 0, ["横"] = 1, ["縦"] = 2, ["縦横"] = 3,
 	};
 	---PI で合成系のスクリプトの「画像ループ」指定を適用する．
@@ -515,7 +516,7 @@ local PI_choose_tile_mode, PI_choose_composite_mode, is_composite_fixed_size do
 	---@return mode_tile # 「画像ループ」の数値．
 	function PI_choose_tile_mode(pi_value, gui_value)
 		if type(pi_value) == "string" then
-			gui_value = tile_name2num[pi_value] or gui_value;
+			gui_value = tile_name2num[pi_value] ?? gui_value;
 		end
 		return math_min(math_max(math_floor(0.5 + gui_value), 0), 3);
 	end
@@ -530,7 +531,7 @@ local PI_choose_tile_mode, PI_choose_composite_mode, is_composite_fixed_size do
 	---|`6` 輝度をアルファ値として上書き
 	---|`7` 輝度をアルファ値として乗算
 
-	local comp_name2num = {
+	const comp_name2num = {
 		["前方から合成"] = 0, ["前方から合成(クリッピング)"] = 1,
 		["後方から合成"] = 2, ["後方から合成(クリッピング)"] = 3,
 		["アルファ値を乗算"] = 4, ["色情報を上書き"] = 5,
@@ -545,7 +546,7 @@ local PI_choose_tile_mode, PI_choose_composite_mode, is_composite_fixed_size do
 	---@return mode_composite # 「モード」の数値．
 	function PI_choose_composite_mode(pi_value, gui_value)
 		if type(pi_value) == "string" then
-			gui_value = comp_name2num[pi_value] or gui_value;
+			gui_value = comp_name2num[pi_value] ?? gui_value;
 		end
 		return math_min(math_max(math_floor(0.5 + gui_value), 0), 7);
 	end
@@ -563,14 +564,14 @@ end
 ---@param size number サイズ．
 ---@param aspect number 縦横比，正で縦長，負で横長，-1.0 -- 1.0.
 ---@return number width, number height 求める幅と高さ．
-local function size_from_aspect(size, aspect)
+const function size_from_aspect(size, aspect)
 	return math_min(1 - aspect, 1) * size, math_min(1 + aspect, 1) * size;
 end
 
 ---`--color@...` 指定での色を RGBA に分解する．`nil` に対しては完全透明色として扱う．
 ---@param color integer? 色を `0xRRGGBB` の形で表す整数．
 ---@return number R, number G, number B, number A それぞれ色の R, G, B, A 成分．
-local function rgba_color_opt(color)
+const function rgba_color_opt(color)
 	if color then
 		return
 			(color & 0xff0000) / 0xff0000,
@@ -588,9 +589,9 @@ end
 ---@param ry2 number 2 つ目の Y 軸回転，ラジアン単位．
 ---@param rz2 number 2 つ目の Z 軸回転，ラジアン単位．
 ---@return number rx, number ry, number rz 補間結果の立体回転．
-local function interpolate_angles_3d(t, rx1, ry1, rz1, rx2, ry2, rz2)
+const function interpolate_angles_3d(t, rx1, ry1, rz1, rx2, ry2, rz2)
 	-- calculate the two quaternions.
-	local q1r, q1i, q1j, q1k = angle_euler_to_quat(rx1, ry1, rz1);
+	const q1r, q1i, q1j, q1k = angle_euler_to_quat(rx1, ry1, rz1);
 	local q2r, q2i, q2j, q2k = angle_euler_to_quat(rx2, ry2, rz2);
 
 	-- interpolate them.
@@ -608,7 +609,7 @@ end
 ---@param accel boolean 加速が ON かどうか．
 ---@param decel boolean 減速が ON かどうか．
 ---@return number time, number value1, number value2 改変した `time`, `value1`, `value2`. これを元に ease-in として計算する．
-local function reduce_inout_ease(time, value1, value2, accel, decel)
+const function reduce_inout_ease(time, value1, value2, accel, decel)
 	if accel == decel then
 		if time < 0.5 then time, value2, decel = 2 * time, (value1 + value2) / 2, not decel;
 		else time, value1 = 2 * time - 1, (value1 + value2) / 2 end
@@ -623,12 +624,12 @@ end
 
 ---saves the fields of `obj` that are discarded when `obj.load()` is called.
 ---@return number[] # a table that contains properties. this can be reused in `load_obj_props()`.
-local function save_obj_props()
+const function save_obj_props()
 	return { obj.ox, obj.oy, obj.oz, obj.cx, obj.cy, obj.cz, obj.rx, obj.ry, obj.rz, obj.sx, obj.sy, obj.sz, obj.alpha };
 end
 ---restores fields of `obj` by the table returned from `save_obj_props()`.
 ---@param obj_props number[] the return value of `save_obj_props()` containing fields of `obj` that were possibly discarded.
-local function load_obj_props(obj_props)
+const function load_obj_props(obj_props)
 	---@cast unpack function
 	obj.ox, obj.oy, obj.oz, obj.cx, obj.cy, obj.cz, obj.rx, obj.ry, obj.rz, obj.sx, obj.sy, obj.sz, obj.alpha = unpack(obj_props);
 end
@@ -639,13 +640,13 @@ end
 ---@param T number 画像の上端の座標．
 ---@param B number 画像の下端の座標．
 ---@return number L1, number R1, number T1, number B1 補正結果．
-local function limit_image_extent(L, R, T, B)
+const function limit_image_extent(L, R, T, B)
 	-- cap to the maximum size.
 	if R - L > image_max_w then
 		if L > -image_max_w / 2 then R = L + image_max_w;
 		elseif R < image_max_w / 2 then L = R - image_max_w;
 		else
-			L = L + math_ceil((R - L - image_max_w) / 2);
+			L += math_ceil((R - L - image_max_w) / 2);
 			R = L + image_max_w;
 		end
 	end
@@ -653,7 +654,7 @@ local function limit_image_extent(L, R, T, B)
 		if T > -image_max_h / 2 then B = T + image_max_h;
 		elseif B < image_max_h / 2 then T = B - image_max_h;
 		else
-			T = T + math_ceil((B - T - image_max_h) / 2);
+			T += math_ceil((B - T - image_max_h) / 2);
 			B = T + image_max_h;
 		end
 	end
@@ -663,7 +664,7 @@ end
 ---スクリプトのエラーメッセージを，AviUtl2 標準の書式を真似て出力．
 ---@param err_mes string エラーメッセージ．
 ---@param source string エラーを発したスクリプトコード．
-local function print_script_error(err_mes, source)
+const function print_script_error(err_mes, source)
 	local n, err_desc = err_mes:match("%]:(%d+):%s(.-)$");
 	n = tonumber(n);
 	if n and err_desc then
@@ -673,7 +674,7 @@ local function print_script_error(err_mes, source)
 		for l in (source.."\n"):gmatch("(.-)\n") do
 			k = k + 1;
 			if k >= n then
-				err_desc = err_desc.."\n> "..l;
+				err_desc ..= "\n> "..l;
 				if k >= n + 2 then break end
 			end
 		end
@@ -684,7 +685,7 @@ end
 
 
 local execute_user_script do
-	local function pcall_wrapper(source, code, ...)
+	const function pcall_wrapper(source, code, ...)
 		if code then return true, ... end
 		print_script_error(tostring((...)), source);
 		return false;
@@ -702,7 +703,7 @@ local execute_user_script do
 		if var_names and #var_names > 0 then
 			mod_src = "local "..var_names.."=...;"..source;
 		end
-		local f, e = loadstring(mod_src, source);
+		const f, e = loadstring(mod_src, source);
 		if f then return pcall_wrapper(source, pcall(f, ...)) end
 		print_script_error(tostring(e), source);
 		return false;
@@ -720,15 +721,16 @@ local execute_text_script do
 			if not text:find("<%?.-%?>") then return text end
 
 			-- prepare an environment for inner functions.
-			local mes_data, inner_G, inner_obj = "", {}, {};
-			local function inner_mes(s)
+			local mes_data = "";
+			const function inner_mes(s)
 				if type(s) == "string" or type(s) == "number" then
-					mes_data = mes_data..s;
+					mes_data ..= s;
 				else
 					error("bad argument #1 to 'mes' (string expected, got "..type(s)..")", 2);
 				end
 			end
-			inner_G._G, inner_G.obj, inner_G.mes, inner_obj.mes = inner_G, inner_obj, inner_mes, inner_mes;
+			const inner_G, inner_obj = { mes = inner_mes }, { mes = inner_mes };
+			inner_G._G, inner_G.obj = inner_G, inner_obj;
 			setmetatable(inner_G, { __index = _G, __newindex = _G });
 			setmetatable(inner_obj, { __index = obj, __newindex = obj });
 
@@ -757,12 +759,12 @@ local execute_text_script do
 end
 
 ---現在オブジェクトの画像を破棄．`return void_return()` で無効化して早期 return できる．
-local function void_return() obj.load("text", "") end
+const function void_return() obj.load("text", "") end
 
 ---現在オブジェクト (または指定のバッファ) に対して，指定のアルファ値を乗算する．
 ---@param alpha number 乗算するアルファ値．
 ---@param target string? バッファ名 (`"tempbuffer"` など). 省略時は現在オブジェクト．
-local function apply_alpha(alpha, target)
+const function apply_alpha(alpha, target)
 	if alpha == 0 then obj.clearbuffer(target or "object");
 	elseif alpha ~= 1 then obj.pixelshader("const_alpha@透明度適用@Basic_S", target or "object", nil, { alpha }, "mask") end
 end
@@ -776,7 +778,7 @@ end
 ---@param cache_name string? バッファ名 (`"tempbuffer"` など). 省略時は現在オブジェクト．
 ---@param width integer? バッファの幅を指定．`cache_name` 指定時は必須．
 ---@param height integer? バッファの高さを指定．`cache_name` 指定時は必須．
-local function round_corners_buff(radii, shapes, line, alpha_inner, fixed_aspect, cache_name, width, height)
+const function round_corners_buff(radii, shapes, line, alpha_inner, fixed_aspect, cache_name, width, height)
 	if not (cache_name and width and height) then
 		cache_name, width, height = "object", obj.w, obj.h;
 	end
@@ -789,16 +791,16 @@ local function round_corners_buff(radii, shapes, line, alpha_inner, fixed_aspect
 		math_min(radii[4][1], radii[4][2])) <= 0 then return end
 
 	-- avoid corner sizes from being too large.
-	local modified = {
+	const modified = {
 		{ radii[1][1], radii[1][2] },
 		{ radii[2][1], radii[2][2] },
 		{ radii[3][1], radii[3][2] },
 		{ radii[4][1], radii[4][2] },
 	};
 	for i = 1, 4 do
-		local j, r1, r2, m = 2 - (i % 2),
+		const j, r1, r2, m = 2 - (i % 2),
 			modified[i], modified[(i % 4) + 1],
-			(i % 2) > 0 and width or height;
+			(i % 2) > 0 ? width : height;
 		if r1[j] + r2[j] >= m then
 			local c1, c2 = r1[j], r2[j];
 			if c1 <= m / 2 then c2 = m - c1;
@@ -811,8 +813,8 @@ local function round_corners_buff(radii, shapes, line, alpha_inner, fixed_aspect
 	-- adjust aspect ratios if specified to be fixed.
 	if fixed_aspect then
 		for i = 1, 4 do
-			local r, r0 = modified[i], radii[i];
-			local u, v = r[1] * r0[2], r[2] * r0[1];
+			const r, r0 = modified[i], radii[i];
+			const u, v = r[1] * r0[2], r[2] * r0[1];
 			if u > v then r[1] = v / r0[2];
 			elseif u < v then r[2] = u / r0[1] end
 		end
@@ -836,12 +838,12 @@ end
 ---@param add_B integer 下の拡大ピクセル数．正で領域拡張，負でクリッピング．
 ---@param move_center boolean? "中心の位置を変更" に相当．省略時は true.
 ---@param fill boolean? "塗りつぶし" に相当．省略時は false.
-local function add_canvas_size(add_L, add_R, add_T, add_B, move_center, fill)
+const function add_canvas_size(add_L, add_R, add_T, add_B, move_center, fill)
 	if move_center == false then
-		obj.cx, obj.cy = obj.cx + (add_L - add_R) / 2, obj.cy + (add_T - add_B) / 2;
+		obj.cx += (add_L - add_R) / 2; obj.cy += (add_T - add_B) / 2;
 	end
 
-	local W, H = obj.w + add_L + add_R, obj.h + add_T + add_B;
+	const W, H = obj.w + add_L + add_R, obj.h + add_T + add_B;
 	if W <= 0 or H <= 0 then
 		-- empty while keeping properties such as `obj.ox`.
 		obj.effect("リサイズ", "X", 0);
@@ -851,7 +853,7 @@ local function add_canvas_size(add_L, add_R, add_T, add_B, move_center, fill)
 			obj.clearbuffer("object", W, H);
 			return;
 		end
-		local L, R, T, B =
+		const L, R, T, B =
 			math_max(add_L, -(obj.w - 1)), math_max(add_R, -(obj.w - 1)),
 			math_max(add_T, -(obj.h - 1)), math_max(add_B, -(obj.h - 1));
 		add_L, add_R, add_T, add_B =
@@ -859,18 +861,18 @@ local function add_canvas_size(add_L, add_R, add_T, add_B, move_center, fill)
 	end
 
 	while add_L < 0 or add_R < 0 or add_T < 0 or add_B < 0 do
-		local L, R, T, B =
+		const L, R, T, B =
 			math_min(math_max(add_L, -4000), 0), math_min(math_max(add_R, -4000), 0),
 			math_min(math_max(add_T, -4000), 0), math_min(math_max(add_B, -4000), 0);
-		add_L, add_R, add_T, add_B = add_L - L, add_R - R, add_T - T, add_B - B;
+		add_L -= L; add_R -= R; add_T -= T; add_B -= B;
 		obj.effect("クリッピング", "左", -L, "右", -R, "上", -T, "下", -B, "中心の位置を変更", 1);
 	end
 	while add_L > 0 or add_R > 0 or add_T > 0 or add_B > 0 do
-		local L, R, T, B =
+		const L, R, T, B =
 			math_min(math_max(add_L, 0), 4000), math_min(math_max(add_R, 0), 4000),
 			math_min(math_max(add_T, 0), 4000), math_min(math_max(add_B, 0), 4000);
-		add_L, add_R, add_T, add_B = add_L - L, add_R - R, add_T - T, add_B - B;
-		obj.effect("領域拡張", "左", L, "右", R, "上", T, "下", B, "塗りつぶし", fill == true and 1 or 0);
+		add_L -= L; add_R -= R; add_T -= T; add_B -= B;
+		obj.effect("領域拡張", "左", L, "右", R, "上", T, "下", B, "塗りつぶし", fill == true ? 1 : 0);
 	end
 end
 
@@ -879,19 +881,19 @@ end
 ---@param cy number 中心の Y 座標．
 ---@param cz number 中心の Z 座標．
 ---@param fix_pos boolean? オブジェクトの位置を固定するかどうかを指定．省略時は `false`.
-local function set_rotation_center(cx, cy, cz, fix_pos)
-	local cx0, cy0, cz0 = obj.getvalue("center");
-	cx, cy, cz = cx - cx0, cy - cy0, cz - cz0;
+const function set_rotation_center(cx, cy, cz, fix_pos)
+	const cx0, cy0, cz0 = obj.getvalue("center");
+	cx -= cx0; cy -= cy0; cz -= cz0;
 
 	if fix_pos then
 		local sx, sy, sz = obj.getvalue("scale");
+		sx *= obj.sx; sy *= obj.sy; sz *= obj.sz;
 		local rx, ry, rz = obj.getvalue("angle");
-		sx, sy, sz, rx, ry, rz =
-			obj.sx * sx, obj.sy * sy, obj.sz * sz,
+		rx, ry, rz =
 			math_tau * (((obj.rx + rx) / 360) % 1),
 			math_tau * (((obj.ry + ry) / 360) % 1),
 			math_tau * (((obj.rz + rz) / 360) % 1);
-		local c_x, s_x, c_y, s_y, c_z, s_z =
+		const c_x, s_x, c_y, s_y, c_z, s_z =
 			math_cos(rx), math_sin(rx), math_cos(ry), math_sin(ry), math_cos(rz), math_sin(rz);
 		local dx, dy, dz = cx - obj.cx, cy - obj.cy, cz - obj.cz;
 		dx, dy, dz = sx * dx, sy * dy, sz * dz;
@@ -900,7 +902,7 @@ local function set_rotation_center(cx, cy, cz, fix_pos)
 		dy, dz = c_x * dy - s_x * dz, s_x * dy + c_x * dz;
 
 		-- apply.
-		obj.ox,	obj.oy,	obj.oz = obj.ox + dx, obj.oy + dy, obj.oz + dz;
+		obj.ox += dx; obj.oy += dy; obj.oz += dz;
 	end
 	obj.cx, obj.cy, obj.cz = cx, cy, cz;
 end
@@ -925,11 +927,11 @@ end
 ---@param mode_composite mode_composite 合成手順．
 ---@param mode_blend string 合成モード (`"add"` など).
 ---@return number dcx, number dcy 領域拡張に伴う回転中心座標の移動量．
-local function composite_core(dest_w, dest_h, dest_name, move_x, move_y, zoom_x, zoom_y, rotate, intensity, fixed_size, no_smooth, mode_tile, mode_composite, mode_blend)
+const function composite_core(dest_w, dest_h, dest_name, move_x, move_y, zoom_x, zoom_y, rotate, intensity, fixed_size, no_smooth, mode_tile, mode_composite, mode_blend)
 	local src_w, src_h, dcx, dcy = obj.w, obj.h, 0, 0;
 
 	-- determine the canvas size.
-	local c, s = math_cos(rotate), math_sin(rotate);
+	const c, s = math_cos(rotate), math_sin(rotate);
 	local L, R, T, B = -dest_w / 2, dest_w / 2, -dest_h / 2, dest_h / 2;
 	fixed_size = fixed_size or is_composite_fixed_size(mode_tile, mode_composite);
 	if not fixed_size then
@@ -951,7 +953,7 @@ local function composite_core(dest_w, dest_h, dest_name, move_x, move_y, zoom_x,
 				c / zoom_x, -s / zoom_y, 0, 0,
 				s / zoom_x, c / zoom_y;
 				mode_tile % 2, math_floor(mode_tile / 2);
-				no_smooth and 1 or 0;
+				no_smooth ? 1 : 0;
 			});
 		end
 	end
@@ -973,7 +975,7 @@ local function composite_core(dest_w, dest_h, dest_name, move_x, move_y, zoom_x,
 				obj.pixelshader("unalpha@合成@Basic_S", "tempbuffer", dest_name);
 			end
 
-			local prev_blend = obj.getoption("blend");
+			const prev_blend = obj.getoption("blend");
 			obj.setoption("blend", mode_blend);
 			obj.draw(0, 0, 0, 1, intensity);
 			obj.setoption("blend", prev_blend);
@@ -995,7 +997,7 @@ local function composite_core(dest_w, dest_h, dest_name, move_x, move_y, zoom_x,
 				obj.pixelshader("unalpha@合成@Basic_S", "tempbuffer", dest_name);
 			end
 
-			local prev_blend = obj.getoption("blend");
+			const prev_blend = obj.getoption("blend");
 			obj.setoption("blend", mode_blend);
 			obj.draw(dcx, dcy);
 			obj.setoption("blend", prev_blend);
@@ -1030,7 +1032,7 @@ local function composite_core(dest_w, dest_h, dest_name, move_x, move_y, zoom_x,
 			-- 後方から合成
 			obj.setoption("drawtarget", "tempbuffer", R - L, B - T);
 			assert(obj.copybuffer("object", dest_name));
-			local prev_blend = obj.getoption("blend");
+			const prev_blend = obj.getoption("blend");
 			obj.setoption("blend", mode_blend);
 			obj.draw(dcx, dcy);
 			obj.setoption("blend", prev_blend);
@@ -1157,7 +1159,7 @@ local composite_check_cxt, composite_make_cxt, composite_combine do
 		load_obj_props(obj_props);
 
 		-- adjust the center.
-		obj.cx, obj.cy = obj.cx + dcx, obj.cy + dcy;
+		obj.cx += dcx; obj.cy += dcy;
 	end
 end
 --#endregion helper functions.
@@ -1165,7 +1167,7 @@ end
 --#region context management for subsequent filters.
 local push_context, pop_context do
 	local key_name_stack, key_name_cxt, get_obj_stack do
-		local g_key_stack, g_key_cxt = "basic_s/cxt_man/cxt_stack#", "basic_s/cxt_man/cxt#";
+		const g_key_stack, g_key_cxt = "basic_s/cxt_man/cxt_stack#", "basic_s/cxt_man/cxt#";
 		function key_name_stack(id) return g_key_stack..id end
 		function key_name_cxt(id, effect_id) return g_key_cxt..id.."&"..effect_id end
 		function get_obj_stack(obj_id, str_stack)
@@ -1183,6 +1185,7 @@ local push_context, pop_context do
 			return stack;
 		end
 	end
+
 	---後続フィルタに伝達する情報のテーブルを `global` に登録する．`obj.effect()` 経由で後続フィルタからも参照できる．
 	---@param cxt table 登録情報のテーブル．
 	function push_context(cxt)
@@ -1193,6 +1196,7 @@ local push_context, pop_context do
 		global[g_key_cxt] = buffer.encode(cxt);
 		global[g_key_stack] = buffer.encode(stack);
 	end
+
 	---登録した後続フィルタに伝達する情報のテーブルを `global` から抜き出す．
 	---@param effect_id integer? 抜き出す対象の `obj.effect_id`. 省略時は stack top のみを抜き出して，そのテーブルを返す．stack が空の場合は `nil` を返す．指定時はこの id とそれ以降を stack から抜き出して，指定 id のテーブルを返す．id が見つからない場合は `nil` を返す．
 	---@return table? cxt 登録情報のテーブル，または nil．
@@ -1217,7 +1221,7 @@ local push_context, pop_context do
 			local str_cxt = global[g_key_cxt]; global[g_key_cxt] = nil;
 			if str_cxt then cxt = buffer.decode(str_cxt) end
 		end
-		global[g_key_stack] = #stack > 0 and buffer.encode(stack) or nil;
+		global[g_key_stack] = #stack > 0 ? buffer.encode(stack) : nil;
 
 		-- check the restored object.
 		if type(cxt) ~= "table" then return nil end
@@ -1274,11 +1278,11 @@ function back_round_rect(pad_L, pad_R, pad_T, pad_B, line, clip, alpha_fore,
 	radii, shapes, fixed_aspect)
 
 	if line < 0 then
-		line, pad_L, pad_R, pad_T, pad_B =
-			-line, pad_L - line, pad_R - line, pad_T - line, pad_B - line;
+		line *= -1;
+		pad_L += line; pad_R += line; pad_T += line; pad_B += line;
 	end
-	local w, h = obj.w, obj.h;
-	local W, H = pad_L + w + pad_R, pad_T + h + pad_B;
+	const w, h = obj.w, obj.h;
+	const W, H = pad_L + w + pad_R, pad_T + h + pad_B;
 	if (W <= 0 or H <= 0) and clip == 0 then return apply_alpha(alpha_fore) end
 	local L, R, T, B if clip == 0 then
 		L, R, T, B =
@@ -1287,7 +1291,7 @@ function back_round_rect(pad_L, pad_R, pad_T, pad_B, line, clip, alpha_fore,
 	else L, R, T, B = pad_L, pad_R, pad_T, pad_B end
 	if L + w + R <= 0 or T + h + B <= 0 then return void_return() end
 
-	local big_radius = math_max(W, H) + 1;
+	const big_radius = math_max(W, H) + 1;
 	if line <= 0 then
 		-- eliminate the case where line is empty.
 		line, alpha_line, color_line, image_line, pos_image_line_x, pos_image_line_y =
@@ -1315,7 +1319,7 @@ function back_round_rect(pad_L, pad_R, pad_T, pad_B, line, clip, alpha_fore,
 
 	-- try to loading the images if specified.
 	if has_image_line or has_image_back then
-		local obj_props = save_obj_props();
+		const obj_props = save_obj_props();
 
 		-- line image.
 		if has_image_line and obj.load("image", image_line) then
@@ -1371,8 +1375,8 @@ function back_round_rect(pad_L, pad_R, pad_T, pad_B, line, clip, alpha_fore,
 			math_floor(W / 2) + pos_image_back_x, math_floor(H / 2) + pos_image_back_y;
 		});
 	else
-		local r_line, g_line, b_line, a_line = rgba_color_opt(color_line);
-		local r_back, g_back, b_back, a_back = rgba_color_opt(color_back);
+		const r_line, g_line, b_line, a_line = rgba_color_opt(color_line);
+		const r_back, g_back, b_back, a_back = rgba_color_opt(color_back);
 		obj.pixelshader("combine@背景角丸矩形@Basic_S", "object",
 			{ cache_src, cache_line, cache_back }, {
 			L, T; L - pad_L, T - pad_T;
@@ -1384,7 +1388,7 @@ function back_round_rect(pad_L, pad_R, pad_T, pad_B, line, clip, alpha_fore,
 	end
 
 	-- adjust the center.
-	obj.cx, obj.cy = obj.cx + (L - R) / 2, obj.cy + (T - B) / 2;
+	obj.cx += (L - R) / 2; obj.cy += (T - B) / 2;
 end
 
 ---任意軸追加回転の実体関数．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
@@ -1396,8 +1400,8 @@ end
 ---@param group_control boolean グループ制御．
 ---@param is_axis_local boolean `X`, `Y`, `Z` による軸の座標が，オブジェクトの局所座標での指定かどうか (`not PI.fix_axis` に相当).
 function rotate_any_axis(angle, X, Y, Z, draw, group_control, is_axis_local)
-	local sx0, sy0, sz0 = obj.getvalue("scale");
-	local rx0, ry0, rz0 = obj.getvalue("angle");
+	const sx0, sy0, sz0 = obj.getvalue("scale");
+	const rx0, ry0, rz0 = obj.getvalue("angle");
 	local sx, sy, sz, rx, ry, rz =
 		obj.sx * sx0, obj.sy * sy0, obj.sz * sz0,
 		math_tau * (((obj.rx + rx0) / 360) % 1),
@@ -1410,12 +1414,12 @@ function rotate_any_axis(angle, X, Y, Z, draw, group_control, is_axis_local)
 	else
 		local gr, gi, gj, gk = 1, 0, 0, 0;
 		for i = 0, obj.layer - 2 do
-			local group_layer = obj.getoption("group_info", i);
+			const group_layer = obj.getoption("group_info", i);
 			if obj.effect_layer > group_layer then break end
-			local Qr, Qi, Qj, Qk = angle_euler_to_quat(
-				math_tau * (((tonumber(obj.getvalue(group_layer, "グループ制御", "X軸回転")) or 0) / 360) % 1),
-				math_tau * (((tonumber(obj.getvalue(group_layer, "グループ制御", "Y軸回転")) or 0) / 360) % 1),
-				math_tau * (((tonumber(obj.getvalue(group_layer, "グループ制御", "Z軸回転")) or 0) / 360) % 1));
+			const Qr, Qi, Qj, Qk = angle_euler_to_quat(
+				math_tau * (((tonumber(obj.getvalue(group_layer, "グループ制御", "X軸回転")) ?? 0) / 360) % 1),
+				math_tau * (((tonumber(obj.getvalue(group_layer, "グループ制御", "Y軸回転")) ?? 0) / 360) % 1),
+				math_tau * (((tonumber(obj.getvalue(group_layer, "グループ制御", "Z軸回転")) ?? 0) / 360) % 1));
 			gr, gi, gj, gk = quat_mult(Qr, Qi, Qj, Qk, gr, gi, gj, gk);
 		end
 		if gi ~= 0 or gj ~= 0 or gk ~= 0 then
@@ -1444,15 +1448,15 @@ function rotate_any_axis(angle, X, Y, Z, draw, group_control, is_axis_local)
 				standalone = false;
 				tx, ty, ox, oy = 0, 0, tx + ox, ty + oy;
 				for i = 1, obj.layer - 1 do
-					local gx, gy, gz, gzm =
-						tonumber(obj.getvalue(group_layer, "グループ制御", "X")) or 0,
-						tonumber(obj.getvalue(group_layer, "グループ制御", "Y")) or 0,
-						tonumber(obj.getvalue(group_layer, "グループ制御", "Z")) or 0,
-						(tonumber(obj.getvalue(group_layer, "グループ制御", "拡大率")) or 100) / 100;
-					local Qr, Qi, Qj, Qk = angle_euler_to_quat(
-						math_tau * (((tonumber(obj.getvalue(group_layer, "グループ制御", "X軸回転")) or 0) / 360) % 1),
-						math_tau * (((tonumber(obj.getvalue(group_layer, "グループ制御", "Y軸回転")) or 0) / 360) % 1),
-						math_tau * (((tonumber(obj.getvalue(group_layer, "グループ制御", "Z軸回転")) or 0) / 360) % 1));
+					const gx, gy, gz, gzm =
+						tonumber(obj.getvalue(group_layer, "グループ制御", "X")) ?? 0,
+						tonumber(obj.getvalue(group_layer, "グループ制御", "Y")) ?? 0,
+						tonumber(obj.getvalue(group_layer, "グループ制御", "Z")) ?? 0,
+						(tonumber(obj.getvalue(group_layer, "グループ制御", "拡大率")) ?? 100) / 100;
+					const Qr, Qi, Qj, Qk = angle_euler_to_quat(
+						math_tau * (((tonumber(obj.getvalue(group_layer, "グループ制御", "X軸回転")) ?? 0) / 360) % 1),
+						math_tau * (((tonumber(obj.getvalue(group_layer, "グループ制御", "Y軸回転")) ?? 0) / 360) % 1),
+						math_tau * (((tonumber(obj.getvalue(group_layer, "グループ制御", "Z軸回転")) ?? 0) / 360) % 1));
 
 					gox, goy, goz = angle_quat_apply(
 						gzm * (tx + gox), gzm * (ty + goy), gzm * goz, Qr, Qi, Qj, Qk);
@@ -1473,10 +1477,10 @@ function rotate_any_axis(angle, X, Y, Z, draw, group_control, is_axis_local)
 		-- transform vertices.
 		local Ox, Oy, Oz = angle_quat_apply(gs * ox, gs * oy, gs * oz, gr, gi, gj, gk);
 		Ox, Oy, Oz = gox + Ox, goy + Oy, goz + Oz;
-		local Sx, Sy, Sz = gs * sx, gs * sy, gs * sz;
-		local mat = { angle_quat_to_matrix(quat_mult(gr, gi, gj, gk, qr, qi, qj, qk)) };
+		const Sx, Sy, Sz = gs * sx, gs * sy, gs * sz;
+		const mat = { angle_quat_to_matrix(quat_mult(gr, gi, gj, gk, qr, qi, qj, qk)) };
 
-		local pts = {
+		const pts = {
 			-obj.w / 2, -obj.h / 2, 0,
 			 obj.w / 2, -obj.h / 2, 0,
 			 obj.w / 2,  obj.h / 2, 0,
@@ -1500,8 +1504,8 @@ function rotate_any_axis(angle, X, Y, Z, draw, group_control, is_axis_local)
 			if zz > 0 then zx, zy = x / zz, y / zz;
 			else
 				zx, zy =
-					(x > 0 and 1 or x < 0 and -1 or 0) * image_max_w,
-					(y > 0 and 1 or y < 0 and -1 or 0) * image_max_h;
+					(x > 0 ? 1 : x < 0 ? -1 : 0) * image_max_w,
+					(y > 0 ? 1 : y < 0 ? -1 : 0) * image_max_h;
 			end
 			if i == 1 or L > zx then L = zx end
 			if i == 1 or R < zx then R = zx end
@@ -1521,9 +1525,9 @@ function rotate_any_axis(angle, X, Y, Z, draw, group_control, is_axis_local)
 		if L >= R or T >= B then return void_return() end
 
 		-- adjust the destination points.
-		local Cx, Cy = -(L + R) / 2, -(T + B) / 2;
+		const Cx, Cy = -(L + R) / 2, -(T + B) / 2;
 		for i = 1, 4 do
-			local zz = 1 + pts[3 * i] / 1024;
+			const zz = 1 + pts[3 * i] / 1024;
 			pts[3 * i - 2], pts[3 * i - 1] =
 				pts[3 * i - 2] + zz * Cx, pts[3 * i - 1] + zz * Cy;
 		end
@@ -1531,11 +1535,11 @@ function rotate_any_axis(angle, X, Y, Z, draw, group_control, is_axis_local)
 		-- check culling.
 		local draw_flag = true;
 		if obj.getoption("culling") ~= 0 then
-			local a11, a12, a13, a21, a22, a23, a31, a32, a33 =
+			const a11, a12, a13, a21, a22, a23, a31, a32, a33 =
 				pts[1] - pts[4], pts[7] - pts[4], -pts[4],
 				pts[2] - pts[5], pts[8] - pts[5], -pts[5],
 				pts[3] - pts[6], pts[9] - pts[6], -1024 - pts[6];
-			local det = a11 * a22 * a33 + a12 * a23 * a31 + a13 * a21 * a32
+			const det = a11 * a22 * a33 + a12 * a23 * a31 + a13 * a21 * a32
 				- a11 * a23 * a32 - a12 * a21 * a33 - a13 * a22 * a31;
 			draw_flag = det > 0;
 		end
@@ -1595,11 +1599,13 @@ function cut_move(X, Y, crack_x, crack_y, crack_dx, crack_dy, crop, move_center,
 	local gap, c, mode = crop + (X * crack_dy - Y * crack_dx),
 		crack_x * crack_dy - crack_y * crack_dx, mode_padding;
 	if gap < 0 then
-		gap, c, crop, mode = -gap, c + gap, crop - 2 * gap, mode_overlap;
+		gap *= -1;
+		c -= gap; crop += 2 * gap;
+		mode = mode_overlap;
 	end
 
 	-- find the canvas size.
-	local w, h = obj.w, obj.h;
+	const w, h = obj.w, obj.h;
 	local L, R, T, B do
 		-- determine the lines dividing the image.
 		local c1, c2 = c, c + crop;
@@ -1608,27 +1614,27 @@ function cut_move(X, Y, crack_x, crack_y, crack_dx, crack_dy, crop, move_center,
 		-- check for each corner.
 		for i = 1, 4 do
 			local x, y =
-				w / 2 * ((i % 2 ~= 0) and -1 or 1),
-				h / 2 * ((i > 2) and -1 or 1);
-			local u = x * crack_dy - y * crack_dx;
+				w / 2 * ((i % 2 ~= 0) ? -1 : 1),
+				h / 2 * ((i > 2) ? -1 : 1);
+			const u = x * crack_dy - y * crack_dx;
 			if u <= c1 then
 				L, R, T, B =
-					math_min(L or x, x), math_max(R or x, x),
-					math_min(T or y, y), math_max(B or y, y);
+					math_min(L ?? x, x), math_max(R ?? x, x),
+					math_min(T ?? y, y), math_max(B ?? y, y);
 			end
 			if u >= c2 then
 				L, R, T, B =
-					math_min(L or x + X, x + X), math_max(R or x + X, x + X),
-					math_min(T or y + Y, y + Y), math_max(B or y + Y, y + Y);
+					math_min(L ?? x + X, x + X), math_max(R ?? x + X, x + X),
+					math_min(T ?? y + Y, y + Y), math_max(B ?? y + Y, y + Y);
 			end
 			if mode == 3 and crop ~= 0 then
 				-- include corners within the cropped band if stretching.
-				local phase = (u - c1) / crop;
+				const phase = (u - c1) / crop;
 				if 0 <= phase and phase <= 1 then
 					x, y = x + phase * X, y + phase * Y;
 					L, R, T, B =
-						math_min(L or x, x), math_max(R or x, x),
-						math_min(T or y, y), math_max(B or y, y);
+						math_min(L ?? x, x), math_max(R ?? x, x),
+						math_min(T ?? y, y), math_max(B ?? y, y);
 				end
 			end
 		end
@@ -1637,19 +1643,19 @@ function cut_move(X, Y, crack_x, crack_y, crack_dx, crack_dy, crop, move_center,
 		if crack_dx ~= 0 then
 			local y = ((-w / 2) * crack_dy - c1) / crack_dx;
 			if -h / 2 <= y and y <= h / 2 then
-				T, B = math_min(T or y, y), math_max(B or y, y);
+				T, B = math_min(T ?? y, y), math_max(B ?? y, y);
 			end
 			y = ((w / 2) * crack_dy - c1) / crack_dx;
 			if -h / 2 <= y and y <= h / 2 then
-				T, B = math_min(T or y, y), math_max(B or y, y);
+				T, B = math_min(T ?? y, y), math_max(B ?? y, y);
 			end
 			y = ((-w / 2) * crack_dy - c2) / crack_dx;
 			if -h / 2 <= y and y <= h / 2 then
-				T, B = math_min(T or y + Y, y + Y), math_max(B or y + Y, y + Y);
+				T, B = math_min(T ?? y + Y, y + Y), math_max(B ?? y + Y, y + Y);
 			end
 			y = ((w / 2) * crack_dy - c2) / crack_dx;
 			if -h / 2 <= y and y <= h / 2 then
-				T, B = math_min(T or y + Y, y + Y), math_max(B or y + Y, y + Y);
+				T, B = math_min(T ?? y + Y, y + Y), math_max(B ?? y + Y, y + Y);
 			end
 		end
 
@@ -1657,19 +1663,19 @@ function cut_move(X, Y, crack_x, crack_y, crack_dx, crack_dy, crop, move_center,
 		if crack_dy ~= 0 then
 			local x = ((-h / 2) * crack_dx + c1) / crack_dy;
 			if -w / 2 <= x and x <= w / 2 then
-				L, R = math_min(L or x, x), math_max(R or x, x);
+				L, R = math_min(L ?? x, x), math_max(R ?? x, x);
 			end
 			x = ((h / 2) * crack_dx + c1) / crack_dy;
 			if -w / 2 <= x and x <= w / 2 then
-				L, R = math_min(L or x, x), math_max(R or x, x);
+				L, R = math_min(L ?? x, x), math_max(R ?? x, x);
 			end
 			x = ((-h / 2) * crack_dx + c2) / crack_dy;
 			if -w / 2 <= x and x <= w / 2 then
-				L, R = math_min(L or x + X, x + X), math_max(R or x + X, x + X);
+				L, R = math_min(L ?? x + X, x + X), math_max(R ?? x + X, x + X);
 			end
 			x = ((h / 2) * crack_dx + c2) / crack_dy;
 			if -w / 2 <= x and x <= w / 2 then
-				L, R = math_min(L or x + X, x + X), math_max(R or x + X, x + X);
+				L, R = math_min(L ?? x + X, x + X), math_max(R ?? x + X, x + X);
 			end
 		end
 	end
@@ -1686,7 +1692,7 @@ function cut_move(X, Y, crack_x, crack_y, crack_dx, crack_dy, crop, move_center,
 		math_ceil(B + h / 2) - h / 2;
 
 	-- draw by shader.
-	local cache_name = "cache:basic_s/cut_move/dst";
+	const cache_name = "cache:basic_s/cut_move/dst";
 	assert(obj.copybuffer(cache_name, "object"));
 	obj.clearbuffer("object", R - L, B - T);
 	obj.pixelshader("place@カットずらし@Basic_S", "object", cache_name, {
@@ -1696,21 +1702,21 @@ function cut_move(X, Y, crack_x, crack_y, crack_dx, crack_dy, crop, move_center,
 
 	-- adjust center.
 	if not move_center then
-		obj.cx, obj.cy = obj.cx - (L + R) / 2, obj.cy - (T + B) / 2;
+		obj.cx -= (L + R) / 2; obj.cy -= (T + B) / 2;
 	end
 end
 
 do -- inner_loop
-	local function adjust_margin(m1, m2, sz, len, unit, loop, piv)
+	const function adjust_margin(m1, m2, sz, len, unit, loop, piv)
 		if loop >= 2 then
 			-- for the cases mirror (half edge) and streth,
 			-- align to half pixel.
 			m1, m2 = m1 + 0.5, m2 + 0.5;
 		end
 		-- cap margins.
-		local SZ = sz + (loop == 3 and 1 or 0);
+		const SZ = sz + (loop == 3 ? 1 : 0);
 		if m1 + m2 >= SZ then
-			local d = m1 + m2 - SZ;
+			const d = m1 + m2 - SZ;
 			m1 = m1 - math_floor((d + 2) / 2);
 			m2 = m2 - math_floor((d + 1) / 2);
 		end
@@ -1724,25 +1730,25 @@ do -- inner_loop
 		-- adjust the length.
 		if unit > 0 then
 			-- len is given as a bare length.
-			local loc, rnd = unit < 6, (unit - 1) % 5;
-			local L = math_max(len - (loc and 0 or (m1 + m2)) - (rnd < 3 and pad or 0), 0);
+			const loc, rnd = unit < 6, (unit - 1) % 5;
+			local L = math_max(len - (loc ? 0 : (m1 + m2)) - (rnd < 3 ? pad : 0), 0);
 			if mid > 0 and rnd < 3 and loop ~= 3 then -- if not stretching.
-				L = L / mid;
-				L = rnd == 0 and math_floor(0.5 + L) or
-					rnd == 1 and math_floor(L) or math_ceil(L);
-				L = L * mid;
+				L /= mid;
+				L = rnd == 0 ? math_floor(0.5 + L) :
+					rnd == 1 ? math_floor(L) : math_ceil(L);
+				L *= mid;
 			end
-			len = L + (rnd < 3 and pad or 0);
+			len = L + (rnd < 3 ? pad : 0);
 			if rnd >= 3 and mid > 0 and len > 0 and loop ~= 3 then
 				if rnd == 3 then
-					p0 = p0 + ((1 - piv) / 2) * (len - (mid - pad));
+					p0 += ((1 - piv) / 2) * (len - (mid - pad));
 					p0 = m1 - ((m1 - p0) % mid); -- make sure p0 <= m1.
 				else
 					p1 = len / mid;
-					local f, c = p1, pad > 0 and 0.5 or 0;
+					local f, c = p1, pad > 0 ? 0.5 : 0;
 					f, c = math_floor(f - c) + c, math_ceil(f - c) + c;
-					p1 = p1 * p1 < f * c and f or c; -- i.e. p1 / f < c / p1.
-					p1 = p1 * mid / len;
+					p1 = p1 * p1 < f * c ? f : c; -- i.e. p1 / f < c / p1.
+					p1 *= mid / len;
 				end
 			end
 		else
@@ -1781,20 +1787,20 @@ do -- inner_loop
 
 		if loop_x == 3 then offset_x = 0 end
 		if loop_y == 3 then offset_y = 0 end
-		local w, h = obj.w, obj.h;
+		const w, h = obj.w, obj.h;
 		local mid_x, mid_y, piv0_x, piv0_y, piv1_x, piv1_y, len0_x, len0_y, len1_x, len1_y;
 		margin_l, margin_r, mid_x, piv0_x, piv1_x, len0_x, len1_x = adjust_margin(margin_l, margin_r, w, width, unit_x, loop_x, pivot_x);
 		margin_u, margin_d, mid_y, piv0_y, piv1_y, len0_y, len1_y = adjust_margin(margin_u, margin_d, h, height, unit_y, loop_y, pivot_y);
 
 		-- handle the zero-sized case.
-		local W, H = margin_l + len1_x + margin_r, margin_u + len1_y + margin_d;
+		const W, H = margin_l + len1_x + margin_r, margin_u + len1_y + margin_d;
 		if W == 0 or H == 0 then
 			obj.setoption("draw_state", true);
 			return;
 		end
 
 		-- invoke shader.
-		local cache_name = "cache:basic_s/inner_loop/dst";
+		const cache_name = "cache:basic_s/inner_loop/dst";
 		assert(obj.copybuffer(cache_name, "object"));
 		obj.clearbuffer("object", W, H);
 		obj.pixelshader("mid_loop@画像中間ループ@Basic_S", "object", cache_name, {
@@ -1805,10 +1811,8 @@ do -- inner_loop
 		}, "copy", "clip");
 
 		-- adjust the center.
-		obj.cx, obj.cy =
-			obj.cx - (len1_x - len0_x) * align_x / 2,
-			obj.cy - (len1_y - len0_y) * align_y / 2;
-
+		obj.cx -= (len1_x - len0_x) * align_x / 2;
+		obj.cy -= (len1_y - len0_y) * align_y / 2;
 	end
 end
 
@@ -1824,19 +1828,19 @@ function prec_blur(span_x, span_y, luma_weight, fixed_size, distribution)
 	span_y = math_min(span_y, math_floor((image_max_h - obj.h) / 2));
 
 	span_x, span_y = span_x + 1, span_y + 1;
-	local span_x_i, span_y_i = math_ceil(span_x) - 1, math_ceil(span_y) - 1;
-	local span_x_f, span_y_f = span_x - span_x_i, span_y - span_y_i;
+	const span_x_i, span_y_i = math_ceil(span_x) - 1, math_ceil(span_y) - 1;
+	const span_x_f, span_y_f = span_x - span_x_i, span_y - span_y_i;
 
 	-- weight to luma.
-	local log_base = 256 * math_log(1 + luma_weight / 1000, 2);
-	local luma_scale = 2 ^ (9 - log_base); -- for float16 not to overflow.
+	const log_base = 256 * math_log(1 + luma_weight / 1000, 2);
+	const luma_scale = 2 ^ (9 - log_base); -- for float16 not to overflow.
 	if luma_weight > 0 then
 		obj.pixelshader("weight_luma@小数ぼかし@Basic_S", "object", "object", { log_base, luma_scale });
 	end
 
 	-- apply the blur by shaders.
-	local w, h = obj.w, obj.h;
-	local cache_name = "cache:basic_s/prec_blur/intermed";
+	const w, h = obj.w, obj.h;
+	const cache_name = "cache:basic_s/prec_blur/intermed";
 	if distribution == 0 then
 		-- box kernel.
 		obj.clearbuffer(cache_name, h, w + 2 * span_x_i);
@@ -1865,13 +1869,13 @@ function prec_blur(span_x, span_y, luma_weight, fixed_size, distribution)
 	elseif distribution == 2 then
 		-- gaussian kernel.
 		-- the triangular distribution of the support [-1, +1] has the variance of 1/6.
-		local inv_vari_x, inv_vari_y =
+		const inv_vari_x, inv_vari_y =
 			6 * (span_x - 0.5) ^ -2, 6 * (span_y - 0.5) ^ -2;
 
 		obj.clearbuffer(cache_name, h, w + 2 * span_x_i);
 		obj.pixelshader("convol_gauss@小数ぼかし@Basic_S", cache_name, "object", {
 			h, w + 2 * span_x_i;
-			span_x_i, fixed_size and 0 or 1;
+			span_x_i, fixed_size ? 0 : 1;
 			math_exp(-0.5 * inv_vari_x),
 			math_exp(-1.5 * inv_vari_x),
 			math_exp(-2.0 * inv_vari_x),
@@ -1880,7 +1884,7 @@ function prec_blur(span_x, span_y, luma_weight, fixed_size, distribution)
 		obj.clearbuffer("object", w + 2 * span_x_i, h + 2 * span_y_i);
 		obj.pixelshader("convol_gauss@小数ぼかし@Basic_S", "object", cache_name, {
 			w + 2 * span_x_i, h + 2 * span_y_i;
-			span_y_i, fixed_size and 0 or 1;
+			span_y_i, fixed_size ? 0 : 1;
 			math_exp(-0.5 * inv_vari_y),
 			math_exp(-1.5 * inv_vari_y),
 			math_exp(-2.0 * inv_vari_y),
@@ -1947,16 +1951,16 @@ function rect_border(size_x, size_y, blur, color_border, image_border,
 	size_x = math_min(size_x, math_floor((image_max_w - obj.w) / 2));
 	size_y = math_min(size_y, math_floor((image_max_h - obj.h) / 2));
 
-	local outer = size_x > 0 or size_y > 0;
-	local col_r, col_g, col_b = rgba_color_opt(color_border);
-	local size_x_i, size_y_i = math_ceil(math_abs(size_x)) - 1, math_ceil(math_abs(size_y)) - 1;
+	const outer = size_x > 0 or size_y > 0;
+	const col_r, col_g, col_b = rgba_color_opt(color_border);
+	const size_x_i, size_y_i = math_ceil(math_abs(size_x)) - 1, math_ceil(math_abs(size_y)) - 1;
 	local size_x_f, size_y_f = math_abs(size_x) - size_x_i, math_abs(size_y) - size_y_i;
 	if size_x_i < 0 then size_x_f = 1 / 2 end
 	if size_y_i < 0 then size_y_f = 1 / 2 end
-	local w, h, W, H, crop_x, crop_y = obj.w, obj.h,
-		obj.w + 2 * (outer and size_x_i + 1 or 0),
-		obj.h + 2 * (outer and size_y_i + 1 or 0),
-		outer and 0 or size_x_i + 1, outer and 0 or size_y_i + 1;
+	const w, h, W, H, crop_x, crop_y = obj.w, obj.h,
+		obj.w + 2 * (outer ? size_x_i + 1 : 0),
+		obj.h + 2 * (outer ? size_y_i + 1 : 0),
+		outer ? 0 : size_x_i + 1, outer ? 0 : size_y_i + 1;
 
 	-- early returns for trivial cases.
 	if (size_x == 0 and size_y == 0) or alpha_border == 0 then
@@ -1969,7 +1973,7 @@ function rect_border(size_x, size_y, blur, color_border, image_border,
 		return;
 	end
 
-	local cache_name, cache_border = "cache:basic_s/rect_border/obj", "cache:basic_s/rect_border/bdr";
+	const cache_name, cache_border = "cache:basic_s/rect_border/obj", "cache:basic_s/rect_border/bdr";
 	assert(obj.copybuffer(cache_name, "object"));
 
 	-- prepare border.
@@ -1994,27 +1998,27 @@ function rect_border(size_x, size_y, blur, color_border, image_border,
 			2 ^ -16 / (2 * math_abs(size_y) + 1); crop_y;
 		}, 1, math_ceil(W / 64));
 	end
-	local rate = (2 * math_abs(size_x) + 1) / (2 * math_abs(size_x) * blur + 1)
+	const rate = (2 * math_abs(size_x) + 1) / (2 * math_abs(size_x) * blur + 1)
 		* (2 * math_abs(size_y) + 1) / (2 * math_abs(size_y) * blur + 1);
 	obj.clearbuffer(cache_border, W, H);
 	obj.pixelshader("halven@四角縁取り@Basic_S", cache_border, { cache_name, "object" }, {
 		col_r, col_g, col_b;
-		outer and -1 or 0, outer and 0 or 1, rate;
+		outer ? -1 : 0, outer ? 0 : 1, rate;
 		size_x_i + 1, size_y_i + 1;
 	});
 
 	-- color by image when set.
 	if #image_border >= 4 then
-		local obj_props = save_obj_props();
+		const obj_props = save_obj_props();
 		if obj.load("image", image_border) then
-			local X, Y, c, s =
+			const X, Y, c, s =
 				W / 2 + image_pos_x, H / 2 + image_pos_y,
 				math_cos(-image_rot) / image_zoom, math_sin(-image_rot) / image_zoom;
 			obj.pixelshader("recolor@四角縁取り@Basic_S", cache_border, { cache_border, "object" }, {
 				c, s;
 				obj.w / 2 - (c * X - s * Y), obj.h / 2 - (s * X + c * Y);
 				obj.w, obj.h;
-				image_no_smooth and 1 or 0;
+				image_no_smooth ? 1 : 0;
 			}, "copy", "loop");
 		end
 		load_obj_props(obj_props);
@@ -2064,7 +2068,7 @@ function round_rect(width, height, line, color_line, color_back, alpha_back, rad
 		math_min(radii[4][1], radii[4][2])) <= 0 then
 		if 2 * line + 1 >= math_min(width, height) or
 			(color_line == color_back and alpha_back >= 1) or line <= 0 then
-			obj.clearbuffer("object", width, height, line > 0 and color_line or color_back);
+			obj.clearbuffer("object", width, height, line > 0 ? color_line : color_back);
 			if line <= 0 then apply_alpha(alpha_back) end
 			return;
 		end
@@ -2073,7 +2077,7 @@ function round_rect(width, height, line, color_line, color_back, alpha_back, rad
 	-- the case of single color.
 	if 2 * line + 1 >= math_min(width, height) or
 		color_line == color_back or alpha_back <= 0 or line <= 0 then
-		obj.clearbuffer("object", width, height, line > 0 and color_line or color_back);
+		obj.clearbuffer("object", width, height, line > 0 ? color_line : color_back);
 		if line > 0 then round_corners(radii, shapes, line, alpha_back, fixed_aspect);
 		else
 			round_corners(radii, shapes, math_max(width, height) + 1, 1, fixed_aspect);
@@ -2083,13 +2087,13 @@ function round_rect(width, height, line, color_line, color_back, alpha_back, rad
 	end
 
 	-- the case of multiple colors.
-	local cache_name = "cache:basic_s/round_rect/temp";
+	const cache_name = "cache:basic_s/round_rect/temp";
 	obj.clearbuffer("object", width, height, 0x000000);
 	round_corners_buff(radii, shapes, line, 0, fixed_aspect, "object", width, height);
 	obj.clearbuffer(cache_name, width, height, 0x000000);
 	round_corners_buff(radii, shapes, line, 1, fixed_aspect, cache_name, width, height);
-	local r_line, g_line, b_line, a_line = rgba_color_opt(color_line);
-	local r_back, g_back, b_back, a_back = rgba_color_opt(color_back);
+	const r_line, g_line, b_line, a_line = rgba_color_opt(color_line);
+	const r_back, g_back, b_back, a_back = rgba_color_opt(color_back);
 	obj.pixelshader("combine@角丸矩形@Basic_S", "object", { "object", cache_name }, {
 		r_line, g_line, b_line, a_line;
 		alpha_back * r_back, alpha_back * g_back, alpha_back * b_back, alpha_back * a_back;
@@ -2122,7 +2126,7 @@ function superellipse(width, height, line, color_line, color_back, alpha_back, e
 	end
 
 	-- invoke shader.
-	local line_r, line_g, line_b, line_a = rgba_color_opt(color_line);
+	const line_r, line_g, line_b, line_a = rgba_color_opt(color_line);
 	local back_r, back_g, back_b, back_a = rgba_color_opt(color_back);
 	back_r, back_g, back_b, back_a =
 		alpha_back * back_r, alpha_back * back_g, alpha_back * back_b, alpha_back * back_a;
@@ -2131,7 +2135,7 @@ function superellipse(width, height, line, color_line, color_back, alpha_back, e
 		line_r, line_g, line_b, line_a;
 		back_r, back_g, back_b, back_a;
 		width, height;
-		e; line; e < 1 and 2 or 0;
+		e; line; e < 1 ? 2 : 0;
 	});
 end
 --#endregion actual processes for objects.
@@ -2190,9 +2194,9 @@ end
 ---@param cycle number 「1周角度」の値．
 ---@return number # トラックバーの計算値．
 function track_linear_rotation(i, t, cycle)
-	local k, l = obj.getpoint("link");
+	const k, l = obj.getpoint("link");
 	if l ~= 3 then
-		local v0, v1 = obj.getpoint(i), obj.getpoint(i + 1);
+		const v0, v1 = obj.getpoint(i), obj.getpoint(i + 1);
 		return v0 + (v1 - v0) * t;
 	end
 
@@ -2207,7 +2211,7 @@ function track_linear_rotation(i, t, cycle)
 		math_tau * ((rx2 / cycle) % 1), math_tau * ((ry2 / cycle) % 1), math_tau * ((rz2 / cycle) % 1));
 
 	-- choose the component to return.
-	local a = k == 0 and rx1 or k == 1 and ry1 or rz1;
+	const a = k == 0 ? rx1 : k == 1 ? ry1 : rz1;
 	return cycle / math_tau * a;
 end
 
@@ -2220,17 +2224,15 @@ end
 ---@return number cycles 計算した周回数．
 ---@return number time `sample_pos` に対応した周期位置の時間，トラックバー始点基準で秒単位．`sample_pos` 省略時は -1.
 function track_period_unit(sample_pos, U_num, U_den, ofs_cyc, from_tail)
---	print(sample_pos, U_num, U_den, ofs_cyc, from_tail)
-
-	local fr = obj.getpoint("framerate");
-	local F = from_tail and fr * obj.getpoint("time", obj.getpoint("num") - 1) + 1 or 0;
-	local f = fr * obj.getpoint("time") - F;
-	local c = U_num == 0 and f or f * U_den / (fr * U_num) + ofs_cyc;
+	const fr = obj.getpoint("framerate");
+	const F = from_tail ? fr * obj.getpoint("time", obj.getpoint("num") - 1) + 1 : 0;
+	const f = fr * obj.getpoint("time") - F;
+	const c = U_num == 0 ? f : f * U_den / (fr * U_num) + ofs_cyc;
 	local sample_f = -1;
 	if sample_pos then
-		sample_f = U_den == 0 and 0 or U_num == 0 and f or
+		sample_f = U_den == 0 ? 0 : U_num == 0 ? f :
 			(math_floor(c) + sample_pos - ofs_cyc) * (fr * U_num) / U_den + F;
-		sample_f = sample_f / fr;
+		sample_f /= fr;
 	end
 	return c, sample_f;
 end
@@ -2247,52 +2249,52 @@ end
 ---@return number time `sample_pos` に対応した周期位置の時間，トラックバー始点基準で秒単位．`sample_pos` 省略時は -1.
 function track_period_unit_bpmgrid(sample_pos, U_num, U_den, by_meas, auto_adjust, ofs_cyc, from_tail)
 	local T0, T do
-		local F0, F1, fr = obj.getpoint("frame_s"), obj.getpoint("frame_e"), obj.getpoint("framerate");
-		T0, T = (from_tail and (F1 + 1) or F0) / fr, from_tail and (F1 - F0 + 1) / fr or 0;
+		const F0, F1, fr = obj.getpoint("frame_s"), obj.getpoint("frame_e"), obj.getpoint("framerate");
+		T0, T = (from_tail ? (F1 + 1) : F0) / fr, from_tail ? (F1 - F0 + 1) / fr : 0;
 	end
 	local t, list = obj.getpoint("time") - T, obj.getinfo("bpm_list");
 	if auto_adjust then
 		-- adjust T0 (and t) so T0 is on the nearest beat/measure line.
 		local L, R = 0, nil;
 		for i = 1, #list do
-			local g = list[i];
-			local t0, t1, D = i > 1 and g.start or 0,
-				i < #list and list[i + 1].start or nil,
-				(by_meas and g.beat or 1) * 60;
-			local c = (T0 - g.start - g.offset) * g.tempo / D;
-			local TL, TR =
+			const g = list[i];
+			const t0, t1, D = i > 1 ? g.start : 0,
+				i < #list ? list[i + 1].start : nil,
+				(by_meas ? g.beat : 1) * 60;
+			const c = (T0 - g.start - g.offset) * g.tempo / D;
+			const TL, TR =
 				math_floor(c) * D / g.tempo + g.start + g.offset,
 				math_ceil(c) * D / g.tempo + g.start + g.offset;
 			if TL >= t0 and (t1 == nil or TL < t1) and L < TL then L = TL end
 			if TR >= t0 and (t1 == nil or TR < t1) and (R == nil or R > TR) then R = TR end
 			if R and T0 < t0 then break end
 		end
-		L = (R and 2 * T0 > L + R) and R or L;
+		L = (R and 2 * T0 > L + R) ? R : L;
 		T0, t = L, t + (T0 - L);
 	end
 
 	-- count number of beats.
-	local c, n, d = 0, list[1].tempo * U_den, U_num * (by_meas and list[1].beat or 1);
+	local c, n, d = 0, list[1].tempo * U_den, U_num * (by_meas ? list[1].beat : 1);
 	if not from_tail then
 		local t0 = T0;
 		for i = 1, #list do
-			local g = list[i]; local dt = g.start - t0;
+			const g = list[i]; const dt = g.start - t0;
 			if t <= dt then break;
 			elseif dt > 0 then
-				c = c + dt * n / d;
-				t, t0 = t - dt, g.start;
+				c += dt * n / d; t -= dt;
+				t0 = g.start;
 			end
-			n, d = g.tempo * U_den, U_num * (by_meas and g.beat or 1);
+			n, d = g.tempo * U_den, U_num * (by_meas ? g.beat : 1);
 		end
 	else
 		local t1 = T0;
 		for i = #list, 1, -1 do
-			local g = list[i]; local dt = g.start - t1;
-			n, d = g.tempo * U_den, U_num * (by_meas and g.beat or 1);
+			const g = list[i]; const dt = g.start - t1;
+			n, d = g.tempo * U_den, U_num * (by_meas ? g.beat : 1);
 			if t >= dt then break;
 			elseif dt < 0 then
-				c = c + dt * n / d;
-				t, t1 = t - dt, g.start;
+				c += dt * n / d; t -= dt;
+				t1 = g.start;
 			end
 		end
 	end
@@ -2304,24 +2306,24 @@ function track_period_unit_bpmgrid(sample_pos, U_num, U_den, by_meas, auto_adjus
 		sc = math_floor(c) + sample_pos - ofs_cyc;
 		if sc >= 0 then
 			local t0 = T0;
-			n, d = list[1].tempo * U_den, U_num * (by_meas and list[1].beat or 1);
+			n, d = list[1].tempo * U_den, U_num * (by_meas ? list[1].beat : 1);
 			for i = 1, #list do
-				local g = list[i]; local dt = g.start - t0;
+				const g = list[i]; const dt = g.start - t0;
 				if sc * d <= dt * n then break;
 				elseif dt > 0 then
-					sc, t0 = sc - dt * n / d, g.start;
+					sc -= dt * n / d; t0 = g.start;
 				end
-				n, d = g.tempo * U_den, U_num * (by_meas and g.beat or 1);
+				n, d = g.tempo * U_den, U_num * (by_meas ? g.beat : 1);
 			end
 			t = t0;
 		else
 			local t1 = T0;
 			for i = #list, 1, -1 do
-				local g = list[i]; local dt = g.start - t1;
-				n, d = g.tempo * U_den, U_num * (by_meas and g.beat or 1);
+				const g = list[i]; const dt = g.start - t1;
+				n, d = g.tempo * U_den, U_num * (by_meas ? g.beat : 1);
 				if sc * d >= dt * n then break;
 				elseif dt < 0 then
-					sc, t1 = sc - dt * n / d, g.start;
+					sc -= dt * n / d; t1 = g.start;
 				end
 			end
 			t = t1;
@@ -2333,15 +2335,15 @@ function track_period_unit_bpmgrid(sample_pos, U_num, U_den, by_meas, auto_adjus
 end
 
 do
-	local function get_point_index(t)
-		local num = obj.getpoint("num") - 1;
+	const function get_point_index(t)
+		const num = obj.getpoint("num") - 1;
 		local l, r = 0, num;
 		while l < r - 1 do
-			local i = math_floor(l + r) / 2;
+			const i = math_floor(l + r) / 2;
 			if obj.getpoint("time", i) <= t then l = i;
 			else r = i end
 		end
-		local L, R = obj.getpoint("time", l), obj.getpoint("time", l + 1);
+		const L, R = obj.getpoint("time", l), obj.getpoint("time", l + 1);
 		return l, (t - L) / (R - L);
 	end
 
@@ -2358,7 +2360,7 @@ do
 	---@return number # トラックバーの計算値．
 	function track_curve_discrete(unit, n, N, D, d, origin, mode, cycle, sample_pos)
 		n, D = math_abs(n * N), math_abs(D);
-		local T = obj.getpoint("time", obj.getpoint("num") - 1) + 1 / obj.getpoint("framerate");
+		const T = obj.getpoint("time", obj.getpoint("num") - 1) + 1 / obj.getpoint("framerate");
 		local U_num, U_den, by_meas = n, D, nil; -- 秒
 		if unit == 1 then U_den = obj.getpoint("framerate") * D; -- フレーム
 		elseif unit == 2 then U_num, U_den = D, n; -- Hz
@@ -2377,19 +2379,19 @@ do
 				sample_pos / 100, U_num, U_den, by_meas, origin >= 2,
 				d / 100, origin % 2 ~= 0);
 		end
-		local piecewise, rotation = (mode % 2) == 0, mode >= 2;
+		const piecewise, rotation = (mode % 2) == 0, mode >= 2;
 		local i, f;
 		if piecewise then
 			local u; i, u = get_point_index(t);
 			f = obj.getpoint("timecontrol", "value", math_min(math_max(u, 0), 1) * T);
 		else
-			local u = obj.getpoint("timecontrol", "value", t);
+			const u = obj.getpoint("timecontrol", "value", t);
 			i, f = get_point_index(math_min(math_max(u, 0), 1) * T);
 		end
 		if rotation then
 			return track_linear_rotation(i, f, cycle);
 		else
-			local v0, v1 = obj.getpoint(i), obj.getpoint(i + 1);
+			const v0, v1 = obj.getpoint(i), obj.getpoint(i + 1);
 			return (1 - f) * v0 + f * v1;
 		end
 	end
@@ -2407,7 +2409,7 @@ end
 ---@return any ... `obj.getpoint("param")` の第 7 以降の戻り値．
 function track_period_select(unit, n, N, D, d, origin, ...)
 	n, D = math_abs(n * N), math_abs(D);
-	local T = obj.getpoint("time", obj.getpoint("num") - 1) + 1 / obj.getpoint("framerate");
+	const T = obj.getpoint("time", obj.getpoint("num") - 1) + 1 / obj.getpoint("framerate");
 	local U_num, U_den, by_meas = n, D, nil; -- 秒
 	if unit == 1 then U_den = obj.getpoint("framerate") * D; -- フレーム
 	elseif unit == 2 then U_num, U_den = D, n; -- Hz
@@ -2512,7 +2514,7 @@ end
 ---基本緩急 (正弦波など) の共通形式．
 ---@return number time, number value1, number value2 正規化した時間, `time` が 0 のときの値, `time` が 1 のときの値．これらを元に ease-in として計算する．
 function track_ease_inout_core()
-	local i, t = math_modf(obj.getpoint("index"));
+	const i, t = math_modf(obj.getpoint("index"));
 	return reduce_inout_ease(t, obj.getpoint(i), obj.getpoint(i + 1), obj.getpoint("accelerate"), obj.getpoint("decelerate"));
 end
 
@@ -2521,7 +2523,7 @@ end
 ---@param R number 「デューティ比%」の値．
 ---@return number # トラックバーの計算値．
 function track_discrete_repeat(c, R)
-	return obj.getpoint((c % 1) < math_min(math_max(R / 100, 0), 1) and 0 or 1);
+	return obj.getpoint((c % 1) < math_min(math_max(R / 100, 0), 1) ? 0 : 1);
 end
 
 ---コマ落ちランダムの実体．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
@@ -2529,7 +2531,7 @@ end
 ---@param seed number 「乱数シード」の値．
 ---@return number # トラックバーの計算値．
 function track_discrete_random(c, seed)
-	local v0, v1 = obj.getpoint(0), obj.getpoint(1);
+	const v0, v1 = obj.getpoint(0), obj.getpoint(1);
 	seed = math_floor(0.5 + seed);
 	if seed >= 0 then
 		seed ~= (13579 * obj.getpoint("multi_object", "index")) & 0xffff00;
@@ -2546,7 +2548,7 @@ function track_curve_repeat(c, mode)
 	local x = c % 1;
 	mode = mode or 0;
 	if mode == 1 then -- 往復
-		x = 2 * x;
+		x *= 2;
 		if x >= 1 then v0, v1, x = v1, v0, x - 1 end
 	end
 	return v0 + (v1 - v0) * obj.getpoint("timecontrol", "value", x * obj.getpoint("time", 1));
@@ -2601,12 +2603,12 @@ function track_bounce(t, value1, value2, e, k)
 	local sum, sum2 = e / (1 - e), 0;
 	if k >= 0.5 then
 		local i, f = math_modf(k);
-		sum2 = (i > 0 and e ^ i or 1) * ((1 - f) + f * e) / (1 - e);
+		sum2 = (i > 0 ? e ^ i : 1) * ((1 - f) + f * e) / (1 - e);
 	end
-	local T = t * (0.5 + sum) + (1 - t) * sum2;
-	local scale = e > 0 and e ^ math_ceil(math_log(T / sum) / math_log(e)) or 1;
-	local tau = T - scale * sum;
-	local rho = 4 * tau * (scale - tau);
+	const T = t * (0.5 + sum) + (1 - t) * sum2;
+	const scale = e > 0 ? e ^ math_ceil(math_log(T / sum) / math_log(e)) : 1;
+	const tau = T - scale * sum;
+	const rho = 4 * tau * (scale - tau);
 	return value1 + (value2 - value1) * rho;
 end
 
@@ -2618,7 +2620,7 @@ end
 ---@return number # トラックバーの計算値．
 function track_back(t, value1, value2, momentum)
 	momentum = math_max(momentum, 0);
-	local rho = t ^ 3 - t * momentum * math_sin((math_tau / 2) * t);
+	const rho = t ^ 3 - t * momentum * math_sin((math_tau / 2) * t);
 	return value1 + (value2 - value1) * rho;
 end
 
@@ -2632,8 +2634,8 @@ end
 function track_elastic(t, value1, value2, oscillation, decay)
 	oscillation = math_max(oscillation, 0);
 	decay = math_max(decay, 0);
-	decay = (decay > 0 or t < 1) and (decay >= 1 and t or (decay ^ (1 - t) - decay) / (1 - decay)) or 1;
-	local rho = decay * math_sin(math_tau * ((oscillation + 0.25) * (1 - t) + 0.25));
+	decay = (decay > 0 or t < 1) ? (decay >= 1 ? t : (decay ^ (1 - t) - decay) / (1 - decay)) : 1;
+	const rho = decay * math_sin(math_tau * ((oscillation + 0.25) * (1 - t) + 0.25));
 	return value1 + (value2 - value1) * rho;
 end
 --#endregion actual processes trackbars.

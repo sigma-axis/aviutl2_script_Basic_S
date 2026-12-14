@@ -68,16 +68,16 @@ local PI = {}
 --[[pixelshader@carve:
 ---$include "carve.hlsl"
 ]]
-local math, tonumber = math, tonumber;
-local basic_s = require("Basic_S");
+const math, tonumber = math, tonumber;
+const basic_s = require("Basic_S");
 
 -- take parameters.
 aspect = math.min(math.max(aspect / 100, -1), 1);
 local radii, shapes = {
 	{ basic_s.size_from_aspect(radius, aspect) },
-	{ basic_s.size_from_aspect(uniform and radius or r_RT, aspect) },
-	{ basic_s.size_from_aspect(uniform and radius or r_RB, aspect) },
-	{ basic_s.size_from_aspect(uniform and radius or r_LB, aspect) },
+	{ basic_s.size_from_aspect(uniform ? radius : r_RT, aspect) },
+	{ basic_s.size_from_aspect(uniform ? radius : r_RB, aspect) },
+	{ basic_s.size_from_aspect(uniform ? radius : r_LB, aspect) },
 }, { shape, shape, shape, shape };
 
 --#region PI / normalize parameters
@@ -85,8 +85,8 @@ local radii, shapes = {
 radii = basic_s.PI.corner_radii(PI.radii, radii);
 fixed_aspect = basic_s.PI.as_bool(PI.fixed_aspect, fixed_aspect);
 shapes = basic_s.PI.corner_shape(PI.shapes, shapes);
-line = tonumber(PI.line) or line;
-alpha_inner = tonumber(PI.alpha_inner) or alpha_inner;
+line = tonumber(PI.line) ?? line;
+alpha_inner = tonumber(PI.alpha_inner) ?? alpha_inner;
 
 -- normalize parameters.
 line = math.max(line, 0);

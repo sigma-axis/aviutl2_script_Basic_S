@@ -371,7 +371,7 @@ local PI = {}
 --[[pixelshader@mask_by_luma:
 ---$include "mask_by_luma.hlsl"
 ]]
-local obj, math, type, tonumber = obj, math, type, tonumber;
+const obj, math, type, tonumber = obj, math, type, tonumber;
 const basic_s = require("Basic_S");
 
 -- set anchors.
@@ -489,7 +489,7 @@ elseif source_type == 2 then -- text.
 	text_space_line = tonumber(PI.text_space_line) ?? text_space_line;
 	text_speed = tonumber(PI.text_speed) ?? text_speed;
 	if type(PI.text_align) == "string" then
-		local name2num = {
+		const name2num = {
 			["左寄せ[上]"] = 0, ["中央揃え[上]"] = 1, ["右寄せ[上]"] = 2,
 			["左寄せ[中]"] = 3, ["中央揃え[中]"] = 4, ["右寄せ[中]"] = 5,
 			["左寄せ[下]"] = 6, ["中央揃え[下]"] = 7, ["右寄せ[下]"] = 8,
@@ -561,7 +561,7 @@ elseif source_type == 4 then -- another layer.
 
 	-- normalize.
 	layer_index_base = math.min(math.max(math.floor(0.5 + layer_index_base), 0), 1);
-	if layer_index_base == 1 then layer_index = obj.layer + layer_index end
+	if layer_index_base == 1 then layer_index += obj.layer end
 
 	--#endregion PI / normalize parameters.
 
@@ -599,7 +599,7 @@ elseif source_type == 4 then -- another layer.
 elseif source_type == 5 then -- buffer.
 	--#region PI / normalize parameters.
 	if type(PI.buff_type) == "string" then
-		local name2num = {
+		const name2num = {
 			["このオブジェクト"] = 0,
 			["フレームバッファ"] = 1,
 			["仮想バッファ"] = 2,

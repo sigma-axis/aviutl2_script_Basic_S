@@ -73,15 +73,15 @@ local mode_overlap = 0
 ---$value:PI
 local PI = {}
 
-local obj, math, tonumber = obj, math, tonumber;
-local basic_s = require("Basic_S");
+const obj, math, tonumber = obj, math, tonumber;
+const basic_s = require("Basic_S");
 
 -- set anchors
 if not move_center and obj.getoption("gui") then
 	local cx, cy = 0, 0;
 	if center_based then
 		cx, cy = obj.getvalue("center");
-		cx, cy = cx + obj.cx, cy + obj.cy;
+		cx += obj.cx; cy += obj.cy;
 	end
 	obj.setanchor("X,Y", 0, "line", "offset", cx, cy);
 end
@@ -89,14 +89,14 @@ end
 --#region PI / normalize parameters.
 
 -- take parameters.
-X = tonumber(PI.X) or X;
-Y = tonumber(PI.Y) or Y;
-width = tonumber(PI.width) or width;
-align_x = tonumber(PI.align_x) or align_x;
-gap_x = tonumber(PI.gap_x) or gap_x;
-height = tonumber(PI.height) or height;
-align_y = tonumber(PI.align_y) or align_y;
-gap_y = tonumber(PI.gap_y) or gap_y;
+X = tonumber(PI.X) ?? X;
+Y = tonumber(PI.Y) ?? Y;
+width = tonumber(PI.width) ?? width;
+align_x = tonumber(PI.align_x) ?? align_x;
+gap_x = tonumber(PI.gap_x) ?? gap_x;
+height = tonumber(PI.height) ?? height;
+align_y = tonumber(PI.align_y) ?? align_y;
+gap_y = tonumber(PI.gap_y) ?? gap_y;
 mode_padding = basic_s.PI.cut_move_interpolate(PI.mode_padding, mode_padding);
 mode_overlap = basic_s.PI.cut_move_interpolate(PI.mode_overlap, mode_overlap);
 move_center = basic_s.PI.as_bool(PI.move_center, move_center);
@@ -106,7 +106,7 @@ center_based = basic_s.PI.as_bool(PI.center_based, center_based);
 if center_based then
 	local cx, cy, _ = obj.getvalue("center");
 	cx, cy = cx + obj.cx, cy + obj.cy;
-	X, Y = X + cx, Y + cy;
+	X += cx; Y += cy;
 end
 width = math.floor(0.5 + width);
 align_x = math.min(math.max(align_x / 100, -1), 1);
@@ -118,8 +118,8 @@ gap_y = math.floor(0.5 + gap_y);
 --#endregion PI / normalize parameters.
 
 -- further calculations.
-local w, h = obj.w, obj.h;
-local l, t =
+const w, h = obj.w, obj.h;
+const l, t =
 	math.floor(0.5 + X - width * (1 - align_x) / 2 + w / 2),
 	math.floor(0.5 + Y - height * (1 - align_y) / 2 + h / 2);
 
@@ -139,9 +139,9 @@ end
 
 -- adjust center.
 if move_center then
-	obj.cx, obj.cy = obj.cx + (gap_x - width) / 2, obj.cy + (gap_y - height) / 2;
+	obj.cx += (gap_x - width) / 2;
+	obj.cy += (gap_y - height) / 2;
 else
-	obj.cx, obj.cy =
-		obj.cx + math.floor(0.5 + (gap_x - width) * (1 - align_x) / 2),
-		obj.cy + math.floor(0.5 + (gap_y - height) * (1 - align_y) / 2);
+	obj.cx += math.floor(0.5 + (gap_x - width) * (1 - align_x) / 2);
+	obj.cy += math.floor(0.5 + (gap_y - height) * (1 - align_y) / 2);
 end

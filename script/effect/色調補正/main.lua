@@ -82,26 +82,27 @@ local PI = {}
 --[[pixelshader@gamma_corr:
 ---$include "gamma_corr.hlsl"
 ]]
-local obj, math, tonumber, type = obj, math, tonumber, type;
-local basic_s = require("Basic_S");
+const obj, math, tonumber, type = obj, math, tonumber, type;
+const basic_s = require("Basic_S");
 
 --#region PI / normalize parameters.
 
 -- take parameters.
-add_light = tonumber(PI.add_light) or add_light;
-contrast = tonumber(PI.contrast) or contrast;
-gamma = tonumber(PI.gamma) or gamma;
-angle = tonumber(PI.angle) or angle;
-mul_light = tonumber(PI.mul_light) or mul_light;
+add_light = tonumber(PI.add_light) ?? add_light;
+contrast = tonumber(PI.contrast) ?? contrast;
+gamma = tonumber(PI.gamma) ?? gamma;
+angle = tonumber(PI.angle) ?? angle;
+mul_light = tonumber(PI.mul_light) ?? mul_light;
 rev_light = basic_s.PI.as_bool(PI.rev_light, rev_light);
-mul_sat = tonumber(PI.mul_sat) or mul_sat;
+mul_sat = tonumber(PI.mul_sat) ?? mul_sat;
 saturate = basic_s.PI.as_bool(PI.saturate, saturate);
 if type(PI.space) == "string" then
-	space = ({
+	const name2num = {
 		["XYZ(sRGB)"] = 0, ["CIELAB"] = 1, ["OKLCH"] = 2,
 		["YUV(BT.601)"] = 3, ["YUV(BT.709)"] = 4, ["YUV(BT.2020)"] = 5,
 		["HSV(円柱)"] = 6, ["HSV(円錐)"] = 7, ["HSL(円柱)"] = 8, ["HSL(双円錐)"] = 9,
-	})[PI.space] or space;
+	};
+	space = name2num[PI.space] ?? space;
 end
 
 -- normalize parameters.
@@ -126,11 +127,11 @@ if add_light == 0 and angle == 0 and mul_light == 1 and mul_sat == 1 and gamma =
 	and not saturate then return end
 
 -- take a copy.
-local cache_name = "cache:basic_s/color_corr/obj";
+const cache_name = "cache:basic_s/color_corr/obj";
 assert(obj.copybuffer(cache_name, "object"));
 
 if space < 6 then
-	local mat_conv = space == 0 and {{
+	const mat_conv = space == 0 ? {{
 	-- (scaled (YZX minus white) <- sRGB, sRGB <- scaled (YZX minus white))-pair.
 	-- minus white is to move the white point onto the line Z = X = 0.
 	-- scaling is to fit ZX within the box [-0.5, +0.5] ^ 2.
@@ -141,7 +142,7 @@ if space < 6 then
 		1, -0.86948282117431,   2.0882435025828;
 		1,  0.072396115773113, -0.62437430170414;
 		1,  1.8431349831126,    0.035899334206509;
-	}} or space == 1 and {{ -- CIELAB.
+	}} : space == 1 ? {{ -- CIELAB.
 		0,  1.16, 0;
 		5, -5,    0;
 		0,  2,   -2;
@@ -149,7 +150,7 @@ if space < 6 then
 		1 / 1.16, 0.2, 0;
 		1 / 1.16, 0,   0;
 		1 / 1.16, 0,  -0.5;
-	}} or space == 2 and {{ -- OKLAB.
+	}} : space == 2 ? {{ -- OKLAB.
 		0.2104542553,  0.7936177850, -0.0040720468;
 		1.9779984951, -2.4285922050,  0.4505937099;
 		0.0259040371,  0.7827717662, -0.8086757660;
@@ -157,7 +158,7 @@ if space < 6 then
 		0.99999999845052, 0.39633779217377, 0.21580375806076;
 		1.0000000088818, -0.10556134232366, -0.063854174771706;
 		1.0000000546724, -0.089484182094966, -1.2914855378641;
-	}} or space == 3 and {{ -- BT.601.
+	}} : space == 3 ? {{ -- BT.601.
 	-- (YUV <- RGB, RGB <- YUV)-pairs.
 		0.299, 0.587, 0.114;
 		-0.16873589164786, -0.33126410835214, 0.5;
@@ -166,7 +167,7 @@ if space < 6 then
 		1, 0, 1.402;
 		1, -0.34413628620102, -0.71413628620102;
 		1, 1.772, 0;
-	}} or space == 4 and {{ -- BT.709.
+	}} : space == 4 ? {{ -- BT.709.
 		0.2126, 0.7152, 0.0722;
 		-0.11457210605734, -0.38542789394266, 0.5;
 		0.5, -0.45415290830582, -0.045847091694183;
@@ -174,7 +175,7 @@ if space < 6 then
 		1, 0, 1.5748;
 		1, -0.18732427293065, -0.46812427293065;
 		1, 1.8556, 0;
-	}} or {{ -- BT.2020. (same as BT.2100.)
+	}} : {{ -- BT.2020. (same as BT.2100.)
 		0.2627, 0.678, 0.0593;
 		-0.13963006271925, -0.36036993728075, 0.5;
 		0.5, -0.45978570459786, -0.040214295402143;
@@ -185,8 +186,8 @@ if space < 6 then
 	}};
 
 	-- prepare matrices.
-	local c, s = math.cos(math.pi / 180 * angle), math.sin(math.pi / 180 * angle);
-	local matrices = {
+	const c, s = math.cos(math.pi / 180 * angle), math.sin(math.pi / 180 * angle);
+	const matrices = {
 		mat_conv[2], {
 			-- core part of this effect.
 				mul_light, 0, 0;
@@ -197,9 +198,9 @@ if space < 6 then
 	};
 
 	-- make product.
-	local M = matrices[1];
+	const M = matrices[1];
 	for n = 2, 3 do
-		local T = matrices[n];
+		const T = matrices[n];
 		for I = 0, 6, 3 do
 			M[I + 1], M[I + 2], M[I + 3] =
 				M[I + 1] * T[1] + M[I + 2] * T[4] + M[I + 3] * T[7],
@@ -212,20 +213,20 @@ if space < 6 then
 	if space == 1 then add_light = add_light + 0.16 * (1 - mul_light) end
 
 	-- prepare parameters.
-	local params = {
+	const params = {
 		M[1], M[4], M[7], 0;
 		M[2], M[5], M[8], 0;
 		M[3], M[6], M[9];
 		add_light;
-		saturate and 1 or 0;
+		saturate ? 1 : 0;
 	};
 
 	-- apply shaders.
 	if space <= 2 then
 		params[#params + 1] = gamma;
 		obj.pixelshader(
-			space == 0 and "by_xyz" or
-			space == 1 and "by_cielab" or
+			space == 0 ? "by_xyz" :
+			space == 1 ? "by_cielab" :
 			"by_oklab",
 			"object", cache_name, params);
 	else
@@ -247,7 +248,7 @@ else
 		1, mul_sat, mul_light, 0;
 		angle / 360, 0, add_light;
 		space - 6;
-		saturate and 1 or 0;
+		saturate ? 1 : 0;
 	});
 
 	if gamma ~= 1 then

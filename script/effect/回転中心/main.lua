@@ -15,6 +15,6 @@ local Y = 0
 local Z = 0
 
 --trackgroup@X,Y,Z:pos
-obj.cx = obj.cx + X;
-obj.cy = obj.cy + Y;
-obj.cz = obj.cz + Z;
+obj.cx += X;
+obj.cy += Y;
+obj.cz += Z;
