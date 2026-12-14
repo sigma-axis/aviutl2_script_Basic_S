@@ -1,10 +1,37 @@
-local type, tonumber, tostring, unpack, assert, loadstring, pcall, setfenv, setmetatable, bit = type, tonumber, tostring, unpack, assert, loadstring, pcall, setfenv, setmetatable, require("bit");
-local math_tau, math_cos, math_sin, math_atan2, math_exp, math_log, math_abs, math_min, math_max, math_floor, math_ceil, math_modf = 2 * math.pi, math.cos, math.sin, math.atan2, math.exp, math.log, math.abs, math.min, math.max, math.floor, math.ceil, math.modf;
-local bit_band, bit_bxor = bit.band, bit.bxor;
-local image_max_w, image_max_h = obj.getinfo("image_max");
+const type, tonumber, tostring, unpack, assert, loadstring, pcall, setfenv, setmetatable, buffer = type, tonumber, tostring, unpack, assert, loadstring, pcall, setfenv, setmetatable, require("string.buffer");
+const math_tau, math_cos, math_sin, math_atan2, math_exp, math_log, math_abs, math_min, math_max, math_floor, math_ceil, math_modf = 2 * math.pi, math.cos, math.sin, math.atan2, math.exp, math.log, math.abs, math.min, math.max, math.floor, math.ceil, math.modf;
+const image_max_w, image_max_h = obj.getinfo("image_max");
 
 if obj.getinfo("version") < tonumber("${LEAST_AVIUTL_VERSION}") then
 	error([[AviUtl ExEdit2 version ${LEAST_AVIUTL_VERSION_STRING} 以降が必要です！]], 2);
+end
+
+local ils_module do
+	local ils, error_mes = nil, nil;
+	const function load_ils()
+		const least_ils_ver = tonumber(("${LEAST_INLINE_SCENE_S_VERSION_STRING}"):match("^v([%d%.]*)"));
+		const c, m = pcall(obj.module, "InlineScene_S");
+		if c ? (tonumber(m.version():match("^v([%d%.]*)") ?? -1) < least_ils_ver)
+			: (m == "module not found") then
+			error_mes = [[InlineScene_S ${LEAST_INLINE_SCENE_S_VERSION_STRING} 以降が必要です！]];
+		elseif not c then error_mes = m;
+		else
+			ils = m;
+			return ils;
+		end
+		print("@error", error_mes);
+		return nil, error_mes;
+	end
+
+	---InlineScene_S のスクリプトモジュールをロードする．ロードできなかった場合はエラーメッセージを追加で返す．
+	---@return table? ils # InlineScene_S のスクリプトモジュール．ロード失敗時は `nil`.
+	---@return ...string # ロード失敗時のメッセージ．ロード成功時はこの戻り値なし．
+	function ils_module()
+		if ils then return ils;
+		elseif error_mes then return nil, error_mes end
+
+		return load_ils();
+	end
 end
 
 --#region quaternion / rotation operations.
@@ -212,10 +239,57 @@ end
 ---@param pi_value any PI に渡ってきた値．
 ---@param gui_value boolean 実際にスクリプトのパラメタとして渡ってきた値．
 ---@return boolean
-local function PI_as_bool(pi_value, gui_value)
-	if type(pi_value) == "boolean" then return pi_value;
-	elseif type(pi_value) == "number" then return pi_value ~= 0;
-	else return gui_value end
+const function PI_as_bool(pi_value, gui_value)
+	return type(pi_value) == "boolean" ? pi_value :
+		type(pi_value) == "number" ? pi_value ~= 0 : gui_value;
+end
+
+local PI_choose_anchor_base, anchor_base_pos do
+	---@alias anchor_base
+	---|`0` 回転中心
+	---|`1` 左上
+	---|`2` 上
+	---|`3` 右上
+	---|`4` 左
+	---|`5` 中央
+	---|`6` 右
+	---|`7` 左下
+	---|`8` 下
+	---|`9` 右下
+
+	const name2num = {
+		["回転中心"] = 0,
+		["左上"] = 1, ["上"] = 2, ["右上"] = 3,
+		["左"] = 4, ["中央"] = 5, ["右"] = 6,
+		["左下"] = 7, ["下"] = 8, ["右下"] = 9,
+	};
+
+	---PI で「アンカー基準」指定を適用する．
+	---このパラメタは次の形式で指定されているものとする:
+	---
+	---`--select@mode_anchor_base:アンカー基準=0,回転中心=0,左上=1,上=2,右上=3,左=4,中央=5,右=6,左下=7,下=8,右下=9`
+	---@param pi_value any PI に渡ってきた値．
+	---@param gui_value anchor_base 実際にスクリプトのパラメタとして渡ってきた値．
+	---@return anchor_base
+	function PI_choose_anchor_base(pi_value, gui_value)
+		if type(pi_value) == "string" then
+			gui_value = name2num[pi_value] or gui_value;
+		end
+		return math_min(math_max(math_floor(0.5 + gui_value), 0), 9);
+	end
+
+	---アンカー基準になるオブジェクト内座標を取得する．
+	---@param anchor_base anchor_base アンカー基準を表す数値．
+	---@return number x, number y アンカー基準の座標．
+	function anchor_base_pos(anchor_base)
+		if anchor_base == 0 then
+			const cx, cy, _ = obj.getvalue("center");
+			return cx + obj.cx, cy + obj.cy;
+		else
+			const x, y = ((anchor_base - 1) % 3) - 1, math_floor((anchor_base - 1) / 3) - 1;
+			return x * obj.w / 2, y * obj.h / 2;
+		end
+	end
 end
 
 local PI_choose_corner_shape, PI_choose_corner_radii, normalize_corner_shape, normalize_corner_radii do
@@ -407,6 +481,8 @@ local PI_choose_blend_mode do
 	---このパラメタは次の形式で指定されているものとする:
 	---
 	---`--select@blend:合成モード=0,通常=0,加算=1,減算=2,乗算=3,スクリーン=4,オーバーレイ=5,比較(明)=6,比較(暗)=7,輝度=8,色差=9,陰影=10,明暗=11,差分=12`
+	---または，
+	---`--select@blend:合成モード=0,通常=0,加算=1,減算=2,乗算=3,スクリーン=4,オーバーレイ=5,比較(明)=6,比較(暗)=7,輝度=8,色差=9,陰影=10,明暗=11,差分=12,alpha_add=100,alpha_max=101,alpha_sub=102,alpha_add2=103,rgba_add=104`
 	---
 	---この他にも `"alpha_add"` などの仮想バッファ専用合成モードも `pi_value` として有効．
 	---@param pi_value any PI に渡ってきた値．
@@ -497,9 +573,9 @@ end
 local function rgba_color_opt(color)
 	if color then
 		return
-			bit_band(color, 0xff0000) / 0xff0000,
-			bit_band(color, 0x00ff00) / 0x00ff00,
-			bit_band(color, 0x0000ff) / 0x0000ff, 1;
+			(color & 0xff0000) / 0xff0000,
+			(color & 0x00ff00) / 0x00ff00,
+			(color & 0x0000ff) / 0x0000ff, 1;
 	else return 0, 0, 0, 0 end
 end
 
@@ -546,13 +622,14 @@ end
 --#region helper functions.
 
 ---saves the fields of `obj` that are discarded when `obj.load()` is called.
----@return table # a table that contains properties. this can be reused in `load_obj_props()`.
+---@return number[] # a table that contains properties. this can be reused in `load_obj_props()`.
 local function save_obj_props()
 	return { obj.ox, obj.oy, obj.oz, obj.cx, obj.cy, obj.cz, obj.rx, obj.ry, obj.rz, obj.sx, obj.sy, obj.sz, obj.alpha };
 end
 ---restores fields of `obj` by the table returned from `save_obj_props()`.
----@param obj_props table the return value of `save_obj_props()` containing fields of `obj` that were possibly discarded.
+---@param obj_props number[] the return value of `save_obj_props()` containing fields of `obj` that were possibly discarded.
 local function load_obj_props(obj_props)
+	---@cast unpack function
 	obj.ox, obj.oy, obj.oz, obj.cx, obj.cy, obj.cz, obj.rx, obj.ry, obj.rz, obj.sx, obj.sy, obj.sz, obj.alpha = unpack(obj_props);
 end
 
@@ -620,6 +697,7 @@ local execute_user_script do
 	---@return boolean code エラーなく終了した場合は true, エラーが起きた場合は false.
 	---@return any ... エラーなく終了した場合はスクリプトの戻り値．エラーが起きた場合，この戻り値はなし.
 	function execute_user_script(source, var_names, ...)
+		if not source:find("%S") then return true end
 		local mod_src = source;
 		if var_names and #var_names > 0 then
 			mod_src = "local "..var_names.."=...;"..source;
@@ -968,8 +1046,185 @@ local function composite_core(dest_w, dest_h, dest_name, move_x, move_y, zoom_x,
 
 	return dcx, dcy;
 end
+
+local composite_check_cxt, composite_make_cxt, composite_combine do
+	---@alias composite_context { [1]: "cmp", [2]: integer, [3]: integer, [4]: number[], [5]: string, [6]: number, [7]: number, [8]: number, [9]: number, [10]: number, [11]: boolean, [12]: boolean, [13]: mode_tile, [14]: mode_composite, [15]: string, [16]: boolean } # 後続フィルタに伝達できる形で処理の途中状態を保持するテーブル．
+
+	---与えられたテーブルが `post_effect_context` であるかどうかを確認する．
+	---@param t table? # 確認対象のテーブル値．
+	---@return composite_context? # `post_effect_context` である場合 `t` と同じ値，そうでないなら `nil`.
+	function composite_check_cxt(t)
+		if not t then return nil end
+
+		-- header
+		if t[1] ~= "cmp" then return nil end
+		-- w
+		if type(t[2]) ~= "number" or t[2] % 1 > 0 or t[2] <= 0 then return nil end
+		-- h
+		if type(t[3]) ~= "number" or t[3] % 1 > 0 or t[3] <= 0 then return nil end
+		-- obj_props
+		if type(t[4]) ~= "table" then return nil;
+		else
+			const u = t[4];
+			for i = 1, 13 do if type(u[i]) ~= "number" then return nil end end
+		end
+		-- cache_name
+		if type(t[5]) ~= "string" then return nil end
+		-- X
+		if type(t[6]) ~= "number" then return nil end
+		-- Y
+		if type(t[7]) ~= "number" then return nil end
+		-- zoom
+		if type(t[8]) ~= "number" or t[8] < 0 then return nil end
+		-- rotate
+		if type(t[9]) ~= "number" then return nil end
+		-- alpha
+		if type(t[10]) ~= "number" then return nil end
+		-- fixed_size
+		if type(t[11]) ~= "boolean" then return nil end
+		-- no_smooth
+		if type(t[12]) ~= "boolean" then return nil end
+		-- mode_tile
+		if type(t[13]) ~= "number" or t[13] % 1 > 0 or t[13] < 0 or t[13] > 3 then return nil end
+		-- mode_composite
+		if type(t[14]) ~= "number" or t[14] % 1 > 0 or t[14] < 0 then return nil end
+		-- blend_name
+		if type(t[15]) ~= "string" then return nil end
+		-- invalid
+		if type(t[16]) ~= "boolean" then return nil end
+		return t;
+	end
+
+	---「合成」で後続フィルタに伝達する情報を登録し，登録情報のテーブルを作成する．`push_context()` や `composite_combine()` で利用する．
+	---@param w integer # 合成先 (元画像) のピクセル幅．
+	---@param h integer # 合成先 (元画像) のピクセル高さ．
+	---@param obj_props number[] # 合成先 (元画像) の各種パラメタのテーブル．`save_obj_props()` の戻り値．
+	---@param cache_name string # 合成先 (元画像) を保存しているキャッシュ名．
+	---@param X number # X 移動量．
+	---@param Y number # Y 移動量．
+	---@param zoom number # 拡大率．
+	---@param rotate number # 回転角度，ラジアン単位．
+	---@param alpha number # 合成時のアルファ値 (強さ).
+	---@param fixed_size boolean # 固定サイズかどうか．一部の合成手順等の条件では true 扱いで処理される．
+	---@param no_smooth boolean # 合成時に補間処理をするかどうかを指定．
+	---@param mode_tile mode_tile # 繰り返しモード．
+	---@param mode_composite mode_composite # 合成手順．
+	---@param blend_name string # 合成モード (`"add"` など).
+	---@param invalid boolean # 合成元 (追加画像) が存在しないなど，実質合成が行われないためのフラグ．
+	---@return composite_context
+	function composite_make_cxt(
+		w, h, obj_props, cache_name,
+		X, Y, zoom, rotate, alpha,
+		fixed_size, no_smooth, mode_tile, mode_composite, blend_name,
+		invalid)
+		return {
+			"cmp",
+			w, h, obj_props, cache_name,
+			X, Y, zoom, rotate, alpha,
+			fixed_size, no_smooth, mode_tile, mode_composite, blend_name,
+			invalid,
+		};
+	end
+
+	---登録情報のテーブルをもとに「合成」で 2 つのバッファを合成する．
+	---@param cxt composite_context 登録情報のテーブル．
+	function composite_combine(cxt)
+		local w, h, obj_props, cache_name,
+			X, Y, zoom, rotate, alpha,
+			fixed_size, no_smooth, mode_tile, mode_composite, blend_name,
+			invalid = cxt[2], cxt[3], cxt[4], cxt[5],
+			cxt[6], cxt[7], cxt[8], cxt[9], cxt[10],
+			cxt[11], cxt[12], cxt[13], cxt[14], cxt[15],
+			cxt[16];
+
+		local dcx, dcy = 0, 0;
+		if invalid then
+			assert(obj.copybuffer("object", cache_name));
+		else
+			-- reflect properties.
+			rotate += 2 * math.pi * ((obj.rz / 360) % 1);
+			const zoom_x, zoom_y, c, s = obj.sx * zoom, obj.sy * zoom, math.cos(rotate), math.sin(rotate);
+			X += obj.ox - (zoom_x * c * obj.cx - zoom_y * s * obj.cy);
+			Y += obj.oy - (zoom_x * s * obj.cx + zoom_y * c * obj.cy);
+			alpha *= obj.alpha;
+
+			-- combine.
+			dcx, dcy = composite_core(w, h, cache_name,
+				X, Y, zoom_x, zoom_y, rotate, alpha,
+				fixed_size, no_smooth, mode_tile, mode_composite, blend_name);
+		end
+
+		load_obj_props(obj_props);
+
+		-- adjust the center.
+		obj.cx, obj.cy = obj.cx + dcx, obj.cy + dcy;
+	end
+end
 --#endregion helper functions.
 
+--#region context management for subsequent filters.
+local push_context, pop_context do
+	local key_name_stack, key_name_cxt, get_obj_stack do
+		local g_key_stack, g_key_cxt = "basic_s/cxt_man/cxt_stack#", "basic_s/cxt_man/cxt#";
+		function key_name_stack(id) return g_key_stack..id end
+		function key_name_cxt(id, effect_id) return g_key_cxt..id.."&"..effect_id end
+		function get_obj_stack(obj_id, str_stack)
+			const rid = obj.getinfo("rendering_id");
+			local stack if str_stack then
+				stack = buffer.decode(str_stack);
+				if type(stack) == "table" and stack[0] ~= rid then
+					for i = 1, #stack do
+						global[key_name_cxt(obj_id, stack[i])] = nil;
+					end
+					stack = nil;
+				end
+			end
+			if not stack then stack = { [0] = rid } end
+			return stack;
+		end
+	end
+	---後続フィルタに伝達する情報のテーブルを `global` に登録する．`obj.effect()` 経由で後続フィルタからも参照できる．
+	---@param cxt table 登録情報のテーブル．
+	function push_context(cxt)
+		const g_key_stack = key_name_stack(obj.id);
+		const stack = get_obj_stack(obj.id, global[g_key_stack]);
+		stack[#stack + 1] = obj.effect_id;
+		const g_key_cxt = key_name_cxt(obj.id, obj.effect_id);
+		global[g_key_cxt] = buffer.encode(cxt);
+		global[g_key_stack] = buffer.encode(stack);
+	end
+	---登録した後続フィルタに伝達する情報のテーブルを `global` から抜き出す．
+	---@param effect_id integer? 抜き出す対象の `obj.effect_id`. 省略時は stack top のみを抜き出して，そのテーブルを返す．stack が空の場合は `nil` を返す．指定時はこの id とそれ以降を stack から抜き出して，指定 id のテーブルを返す．id が見つからない場合は `nil` を返す．
+	---@return table? cxt 登録情報のテーブル，または nil．
+	function pop_context(effect_id)
+		const g_key_stack = key_name_stack(obj.id);
+		const stack = get_obj_stack(obj.id, global[g_key_stack]);
+		local idx = -1 if #stack > 0 then
+			if effect_id then
+				for i = #stack, 1, -1 do
+					if stack[i] == effect_id then idx = i; break end
+				end
+			else idx = #stack end
+		end
+		local cxt = nil if idx >= 0 then
+			for i = #stack, idx + 1, -1 do
+				local g_key_cxt = key_name_cxt(obj.id, stack[i]);
+				stack[i] = nil;
+				global[g_key_cxt] = nil;
+			end
+			local g_key_cxt = key_name_cxt(obj.id, stack[idx]);
+			stack[idx] = nil;
+			local str_cxt = global[g_key_cxt]; global[g_key_cxt] = nil;
+			if str_cxt then cxt = buffer.decode(str_cxt) end
+		end
+		global[g_key_stack] = #stack > 0 and buffer.encode(stack) or nil;
+
+		-- check the restored object.
+		if type(cxt) ~= "table" then return nil end
+		return cxt;
+	end
+end
+--#endregion context management for subsequent filters.
 
 --#region actual processes for effects.
 local
@@ -2277,8 +2532,7 @@ function track_discrete_random(c, seed)
 	local v0, v1 = obj.getpoint(0), obj.getpoint(1);
 	seed = math_floor(0.5 + seed);
 	if seed >= 0 then
-		seed = bit_bxor(seed,
-			bit_band(13579 * obj.getpoint("multi_object", "index"), 0xffff00));
+		seed ~= (13579 * obj.getpoint("multi_object", "index")) & 0xffff00;
 	end
 	return v0 + (v1 - v0) * obj.rand1(seed, math_floor(c) + 1);
 end
@@ -2404,6 +2658,7 @@ return {
 
 	PI = {
 		as_bool = PI_as_bool,
+		anchor_base = PI_choose_anchor_base,
 		corner_shape = PI_choose_corner_shape,
 		corner_radii = PI_choose_corner_radii,
 		cut_move_interpolate = PI_choose_cut_move_interpolate,
@@ -2421,6 +2676,7 @@ return {
 	is_composite_fixed_size = is_composite_fixed_size,
 	limit_image_extent = limit_image_extent,
 	size_from_aspect = size_from_aspect,
+	anchor_base_pos = anchor_base_pos,
 	rgba_color_opt = rgba_color_opt,
 	interpolate_angles_3d = interpolate_angles_3d,
 	reduce_inout_ease = reduce_inout_ease,
@@ -2435,6 +2691,16 @@ return {
 	add_canvas_size = add_canvas_size,
 	set_rotation_center = set_rotation_center,
 
+	ils_module = ils_module,
+	context_manager = {
+		push = push_context,
+		pop = pop_context,
+	},
+	composite = {
+		check_cxt = composite_check_cxt,
+		make_cxt = composite_make_cxt,
+		combine = composite_combine,
+	},
 	composite_core = composite_core,
 
 	effect = {

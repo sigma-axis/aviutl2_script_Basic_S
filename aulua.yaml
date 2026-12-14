@@ -4,13 +4,14 @@ project:
     NAME: Basic_S
     AUTHOR: σ軸
     PUBLISH_PAGE: https://github.com/sigma-axis/aviutl2_script_Basic_S
-    LEAST_AVIUTL_VERSION: "2011200"
-    LEAST_AVIUTL_VERSION_STRING: "2.1.12"
+    LEAST_AVIUTL_VERSION: "2011400"
+    LEAST_AVIUTL_VERSION_STRING: "2.1.14"
+    LEAST_INLINE_SCENE_S_VERSION_STRING: "v1.20"
 
 package:
   id: Basic_S
   name: 汎用スクリプト集 Basic_S
-  version: v2.94-wip
+  version: v3.00-wip
   information: "{name} {version} by {AUTHOR}"
   script_sub_dir: ""
   uninstall_sub_folder_file: false
@@ -103,6 +104,10 @@ scripts:
         path: script/effect/四角縁取り/main.lua
       - label: 内側シャドウ
         path: script/effect/内側シャドウ/main.lua
+      - label: 合成
+        path: script/effect/合成/main.lua
+      - label: 追加フィルタここまで
+        path: script/effect/追加フィルタここまで/main.lua
       - label: 画像ファイル合成
         path: script/effect/画像ファイル合成/main.lua
       - label: 動画ファイル合成
