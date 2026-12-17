@@ -438,7 +438,7 @@ AviUtl (無印) の「縁取り」と同様，角が四角になる縁取りで�
 - 1 周期開始の起点はオブジェクト開始点と終了点から選べます．
 - BPM グリッドを選ぶと，シーンの BPM グリッド設定に沿って周期を刻みます．
 
-<!-- :arrow_right: [\[詳細\]](https://github.com/sigma-axis/aviutl2_script_Basic_S/wiki/コマ落ち時間制御) -->
+:arrow_right: [\[詳細\]](https://github.com/sigma-axis/aviutl2_script_Basic_S/wiki/コマ落ち時間制御)
 
 ### 時間制御繰り返し
 
