@@ -2154,11 +2154,14 @@ local
 	track_period_hertz, -- 周期系(Hz)
 	track_period_bpm, -- 周期系(BPM)
 	track_period_count, -- 周期系(回数)
-	track_period_select, -- 周期系(単位をリスト選択)
+	track_period_select2, -- 周期系(単位をリスト選択)
+	track_period_select, -- 互換対応
 	track_period_bpmgrid, -- 周期系(BPMグリッド)
 	track_ease_inout_core, -- 基本緩急系
 	track_discrete_repeat, -- コマ落ち反復
+	track_curve_discrete_repeat, -- 時間制御コマ落ち反復
 	track_discrete_random, -- コマ落ちランダム
+	track_curve_discrete_random, -- 時間制御コマ落ちランダム
 	track_curve_repeat, -- 時間制御繰り返し
 	track_curve_backforth, -- 時間制御繰り返し往復
 	track_logarithmic, -- 対数補間
@@ -2359,26 +2362,9 @@ do
 	---@param sample_pos number 「サンプル位置%」の値．`obj.getpoint("param")` の第 9 戻り値．
 	---@return number # トラックバーの計算値．
 	function track_curve_discrete(unit, n, N, D, d, origin, mode, cycle, sample_pos)
-		n, D = math_abs(n * N), math_abs(D);
+		const _, t = track_period_select2(unit, n, N, D, d, origin, sample_pos);
+
 		const T = obj.getpoint("time", obj.getpoint("num") - 1) + 1 / obj.getpoint("framerate");
-		local U_num, U_den, by_meas = n, D, nil; -- 秒
-		if unit == 1 then U_den = obj.getpoint("framerate") * D; -- フレーム
-		elseif unit == 2 then U_num, U_den = D, n; -- Hz
-		elseif unit == 3 then U_num, U_den = T * D, n; -- 回数
-		elseif unit == 4 then U_num, U_den = 60 * D, n; -- BPM
-		elseif unit == 5 then by_meas = false; -- BPMグリッド(拍数線)
-		elseif unit == 6 then by_meas = true; -- BPMグリッド(小節線)
-		end
-		local _, t;
-		if by_meas == nil then
-			_, t = track_period_unit(
-				sample_pos / 100, U_num, U_den,
-				d / 100, origin % 2 ~= 0);
-		else
-			_, t = track_period_unit_bpmgrid(
-				sample_pos / 100, U_num, U_den, by_meas, origin >= 2,
-				d / 100, origin % 2 ~= 0);
-		end
 		const piecewise, rotation = (mode % 2) == 0, mode >= 2;
 		local i, f;
 		if piecewise then
@@ -2404,10 +2390,12 @@ end
 ---@param D number 「周期(分母)」のパラメタ．`obj.getpoint("param")` の第 4 戻り値．
 ---@param d number 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 5 戻り値．
 ---@param origin 0|1|2|3 「周期の起点」のパラメタ．`obj.getpoint("param")` の第 6 戻り値．指定は: `--param:周期の起点/select/始点=0/終点=1/始点近くのグリッド(BPMグリッド)=2/終点近くのグリッド(BPMグリッド)=3,0`.
----@param ... any `obj.getpoint("param")` の第 7 以降の戻り値．この関数の戻り値として追加される．
----@return number # 周期回数 (小数点以下の数値も含む).
----@return any ... `obj.getpoint("param")` の第 7 以降の戻り値．
-function track_period_select(unit, n, N, D, d, origin, ...)
+---@param sample_pos number? 「サンプル位置%」の値．`obj.getpoint("param")` の第 7 戻り値．`nil` 指定も可能．
+---@param ... any `obj.getpoint("param")` の第 8 以降の戻り値．この関数の戻り値として追加される．
+---@return number cycle # 周期回数 (小数点以下の数値も含む).
+---@return number time # 周期内の `sample_pos / 100` に対応する時間．`sample_pos` が `nil` の場合は `-1`.
+---@return any ... `obj.getpoint("param")` の第 8 以降の戻り値．
+function track_period_select2(unit, n, N, D, d, origin, sample_pos, ...)
 	n, D = math_abs(n * N), math_abs(D);
 	const T = obj.getpoint("time", obj.getpoint("num") - 1) + 1 / obj.getpoint("framerate");
 	local U_num, U_den, by_meas = n, D, nil; -- 秒
@@ -2419,15 +2407,31 @@ function track_period_select(unit, n, N, D, d, origin, ...)
 	elseif unit == 6 then by_meas = true; -- BPMグリッド(小節線)
 	end
 
-	local c, _;
+	local c, t;
+	if sample_pos then sample_pos /= 100 end
 	if by_meas == nil then
-		c, _ = track_period_unit(
-			nil, U_num, U_den, d / 100, origin % 2 ~= 0);
+		c, t = track_period_unit(
+			sample_pos, U_num, U_den, d / 100, origin % 2 ~= 0);
 	else
-		c, _ = track_period_unit_bpmgrid(
-			nil, U_num, U_den, by_meas, origin >= 2, d / 100, origin % 2 ~= 0);
+		c, t = track_period_unit_bpmgrid(
+			sample_pos, U_num, U_den, by_meas, origin >= 2, d / 100, origin % 2 ~= 0);
 	end
 
+	return c, t, ...;
+end
+
+---トラックバーの周期系スクリプトで，単位をリスト選択で設定している場合の周期を計算する．`track.period.select2()` で引数 `sample_pos` と戻り値 `time` を省略した互換版．
+---@param unit 0|1|2|3|4|5|6 「周期の単位」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．指定は: `--param:周期の単位/select/秒=0/フレーム=1/Hz=2/回数=3/BPM=4/BPMグリッド(拍数線)=5/BPMグリッド(小節線)=6,0`.
+---@param n number 「周期」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
+---@param N number 「周期(倍率)」のパラメタ．`obj.getpoint("param")` の第 3 戻り値．
+---@param D number 「周期(分母)」のパラメタ．`obj.getpoint("param")` の第 4 戻り値．
+---@param d number 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 5 戻り値．
+---@param origin 0|1|2|3 「周期の起点」のパラメタ．`obj.getpoint("param")` の第 6 戻り値．指定は: `--param:周期の起点/select/始点=0/終点=1/始点近くのグリッド(BPMグリッド)=2/終点近くのグリッド(BPMグリッド)=3,0`.
+---@param ... any `obj.getpoint("param")` の第 7 以降の戻り値．この関数の戻り値として追加される．
+---@return number # 周期回数 (小数点以下の数値も含む).
+---@return any ... `obj.getpoint("param")` の第 7 以降の戻り値．
+function track_period_select(unit, n, N, D, d, origin, ...)
+	const c, _ = track_period_select2(unit, n, N, D, d, origin, nil);
 	return c, ...;
 end
 
@@ -2526,12 +2530,46 @@ function track_discrete_repeat(c, R)
 	return obj.getpoint((c % 1) < math_min(math_max(R / 100, 0), 1) ? 0 : 1);
 end
 
+---時間制御コマ落ち反復の実体．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
+---@param c number 周期回数 (小数点以下の数値も含む).
+---@param t number `c` に対応した時間 (秒).
+---@param center number 「中心位置%」の値．
+---@param R number 「デューティ比%」の値．
+---@return number # トラックバーの計算値．
+function track_curve_discrete_repeat(c, t, center, R)
+	const u = obj.getpoint("timecontrol", "value", t);
+	local v0, v1 = obj.getpoint(0), obj.getpoint(1);
+	v0, v1 =
+		v0 + (1 - u) * (v1 - v0) * center / 100,
+		v1 - (1 - u) * (v1 - v0) * (1 - center / 100);
+	return (c % 1) < math_min(math_max(R / 100, 0), 1) ? v0 : v1;
+end
+
 ---コマ落ちランダムの実体．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
 ---@param c number 周期回数 (小数点以下の数値も含む).
 ---@param seed number 「乱数シード」の値．
 ---@return number # トラックバーの計算値．
 function track_discrete_random(c, seed)
 	const v0, v1 = obj.getpoint(0), obj.getpoint(1);
+	seed = math_floor(0.5 + seed);
+	if seed >= 0 then
+		seed ~= (13579 * obj.getpoint("multi_object", "index")) & 0xffff00;
+	end
+	return v0 + (v1 - v0) * obj.rand1(seed, math_floor(c) + 1);
+end
+
+---時間制御コマ落ちランダムの実体．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
+---@param c number 周期回数 (小数点以下の数値も含む).
+---@param t number `c` に対応した時間 (秒).
+---@param center number 「中心位置%」の値．
+---@param seed number 「乱数シード」の値．
+---@return number # トラックバーの計算値．
+function track_curve_discrete_random(c, t, center, seed)
+	const u = obj.getpoint("timecontrol", "value", t);
+	local v0, v1 = obj.getpoint(0), obj.getpoint(1);
+	v0, v1 =
+		v0 + (1 - u) * (v1 - v0) * center / 100,
+		v1 - (1 - u) * (v1 - v0) * (1 - center / 100);
 	seed = math_floor(0.5 + seed);
 	if seed >= 0 then
 		seed ~= (13579 * obj.getpoint("multi_object", "index")) & 0xffff00;
@@ -2728,6 +2766,7 @@ return {
 			bpm = track_period_bpm,
 			count = track_period_count,
 			select = track_period_select,
+			select2 = track_period_select2,
 			bpmgrid = track_period_bpmgrid,
 			unit = track_period_unit,
 			unit_bpmgrid = track_period_unit_bpmgrid,
@@ -2742,7 +2781,9 @@ return {
 		["基本緩急"] = track_ease_inout_core, ease_inout_core = track_ease_inout_core,
 		["回転"] = track_linear_rotation, linear_rotation = track_linear_rotation,
 		["コマ落ち反復"] = track_discrete_repeat, discrete_repeat = track_discrete_repeat,
+		["時間制御コマ落ち反復"] = track_curve_discrete_repeat, curve_discrete_repeat = track_curve_discrete_repeat,
 		["コマ落ちランダム"] = track_discrete_random, discrete_random = track_discrete_random,
+		["時間制御コマ落ちランダム"] = track_curve_discrete_random, curve_discrete_random = track_curve_discrete_random,
 		["時間制御繰り返し"] = track_curve_repeat, curve_repeat = track_curve_repeat,
 		["時間制御繰り返し往復"] = track_curve_backforth, curve_backforth = track_curve_backforth,
 		["対数補間"] = track_logarithmic, logarithmic = track_logarithmic,

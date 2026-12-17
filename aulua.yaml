@@ -186,6 +186,8 @@ scripts:
         path: script/track/discrete_repeat/bpmgrid.lua
       - label: コマ落ち反復(回数)
         path: script/track/discrete_repeat/count.lua
+      - label: 時間制御コマ落ち反復
+        path: script/track/curve_discrete_repeat/main.lua
       - label: コマ落ちランダム
         path: script/track/discrete_random/main.lua
       - label: コマ落ちランダム(秒)
@@ -200,6 +202,8 @@ scripts:
         path: script/track/discrete_random/bpmgrid.lua
       - label: コマ落ちランダム(回数)
         path: script/track/discrete_random/count.lua
+      - label: 時間制御コマ落ちランダム
+        path: script/track/curve_discrete_random/main.lua
       - label: コマ落ち時間制御
         path: script/track/discrete_curve/main.lua
       - label: 時間制御繰り返し

@@ -1,0 +1,17 @@
+--information:時間制御コマ落ち反復@Basic_S ${PACKAGE_VERSION} by ${AUTHOR}
+--label:Basic_S\コマ落ち
+--require:${LEAST_AVIUTL_VERSION}
+--twopoint
+---$nolang: option:Hz, option:BPM
+--param:周期の単位/select/秒=0/フレーム=1/Hz=2/回数=3/BPM=4/BPMグリッド(拍数線)=5/BPMグリッド(小節線)=6,0
+--param:周期,0.5
+--param:周期(倍率),1
+--param:周期(分母),1
+--param:周期ずれ%,0
+--param:周期の起点/select/始点=0/終点=1/始点近くのグリッド(BPMグリッド)=2/終点近くのグリッド(BPMグリッド)=3,0
+--param:サンプル位置%,0
+--param:中心位置%,50
+--param:デューティ比%,50
+--timecontrol
+local track = require("Basic_S").track;
+return track.curve_discrete_repeat(track.period.select2(obj.getpoint("param")));
