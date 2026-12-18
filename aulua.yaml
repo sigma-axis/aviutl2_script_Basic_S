@@ -68,6 +68,8 @@ scripts:
         path: script/effect/色チャンネル入れ替え/main.lua
       - label: 色オーバーフロー修正
         path: script/effect/色オーバーフロー修正/main.lua
+      - label: ガンマ補正切り替え
+        path: script/effect/ガンマ補正切り替え/main.lua
       - label: 回転中心
         path: script/effect/回転中心/main.lua
       - label: 回転中心アンカー指定
