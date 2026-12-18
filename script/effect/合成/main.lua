@@ -296,6 +296,8 @@ local blend = 0
 ---スクリプト実行 = 2
 local extra_filter = 0
 
+---$tips:スクリプト内では追加で以下の変数が使用できます:
+---     :X, Y, zoom, rotate, alpha, src_w, src_h
 ---$text:追加スクリプト
 local extra_script = ""
 
