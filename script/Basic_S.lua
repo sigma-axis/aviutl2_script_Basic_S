@@ -767,8 +767,8 @@ const function void_return() obj.load("text", "") end
 ---@param alpha number 乗算するアルファ値．
 ---@param target string? バッファ名 (`"tempbuffer"` など). 省略時は現在オブジェクト．
 const function apply_alpha(alpha, target)
-	if alpha == 0 then obj.clearbuffer(target or "object");
-	elseif alpha ~= 1 then obj.pixelshader("const_alpha@透明度適用@Basic_S", target or "object", nil, { alpha }, "mask") end
+	if alpha == 0 then obj.clearbuffer(target ?? "object");
+	elseif alpha ~= 1 then obj.pixelshader("const_alpha@透明度適用@Basic_S", target ?? "object", nil, { alpha }, "mask") end
 end
 
 ---現在オブジェクト (または指定のバッファ) に対して，四隅丸めを適用する．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
