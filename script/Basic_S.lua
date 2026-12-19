@@ -11,22 +11,24 @@ local ils_module do
 	const function load_ils()
 		const least_ils_ver = tonumber(("${LEAST_INLINE_SCENE_S_VERSION_STRING}"):match("^v([%d%.]*)"));
 		const c, m = pcall(obj.module, "InlineScene_S");
-		if c ?
-			(tonumber(m.version():match("^v([%d%.]*)") ?? -1) < least_ils_ver) :
-			(m == "module not found") then
+		const b = c ?
+			tonumber(m.version():match("^v([%d%.]+)")) < least_ils_ver :
+			m == "module not found";
+		if b then
 			error_mes = [[InlineScene_S ${LEAST_INLINE_SCENE_S_VERSION_STRING} 以降が必要です！]];
 		elseif not c then error_mes = m;
 		else
 			ils = m;
 			return ils;
 		end
+		---@cast error_mes string
 		print("@error", error_mes);
 		return nil, error_mes;
 	end
 
 	---InlineScene_S のスクリプトモジュールをロードする．ロードできなかった場合はエラーメッセージを追加で返す．
 	---@return table? ils # InlineScene_S のスクリプトモジュール．ロード失敗時は `nil`.
-	---@return ...string # ロード失敗時のメッセージ．ロード成功時はこの戻り値なし．
+	---@return string? # ロード失敗時のメッセージ．ロード成功時はこの戻り値なし．
 	function ils_module()
 		if ils then return ils;
 		elseif error_mes then return nil, error_mes end
