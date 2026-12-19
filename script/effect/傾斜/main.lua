@@ -80,7 +80,7 @@ end
 angle = math.pi / 180 * math.min(math.max(angle, -80), 80);
 slope = math.min(math.max(slope / 100, -5), 5);
 local dx, dy = X2 - X1, Y2 - Y1;
-do const r = dx ^ 2 + dy ^ 2;
+do	const r = dx ^ 2 + dy ^ 2;
 	if r > 0 then
 		dx, dy = dx / r ^ 0.5, dy / r ^ 0.5;
 	else dx, dy = 1, 0 end

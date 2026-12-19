@@ -193,7 +193,7 @@ const function angle_euler_to_matrix(rx, ry, rz)
 	return
 		cy * cz, -cy * sz, sy,
 		sx * sy * cz + cx * sz, cx * cz - sx * sy * sz, -sx * cy,
-		-cx * sy * cz + sx * sz, sx * cz + cx * sy * sz,  cx * cy;
+		-cx * sy * cz + sx * sz, sx * cz + cx * sy * sz, cx * cy;
 end
 
 ---点 (x, y, z) に対して四元数による回転を適用する．四元数は正規化済みとする．回転は $Xi + Yj + Zk = q (xi + yj + zk) q ^ -1$ の形式．

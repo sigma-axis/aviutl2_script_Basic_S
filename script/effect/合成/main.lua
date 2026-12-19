@@ -415,7 +415,7 @@ end
 -- normalize common parameters.
 source_type = math.min(math.max(math.floor(0.5 + source_type), 0), 5);
 
-do const cx, cy = basic_s.anchor_base_pos(mode_anchor_base);
+do	const cx, cy = basic_s.anchor_base_pos(mode_anchor_base);
 	X += cx; Y += cy;
 end
 zoom = math.min(math.max(zoom / 100, 0), 50);

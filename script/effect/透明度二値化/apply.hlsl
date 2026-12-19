@@ -7,5 +7,5 @@ float4 apply(float4 pos : SV_Position) : SV_Target
 {
 	const float4 col = src[pos.xy];
 	const float a = saturate((col.a - alpha - least_a) / (buffer - least_a));
-	return float4((col.a > 0 ?  a / col.a : 0) * col.rgb, a);
+	return float4((col.a > 0 ? a / col.a : 0) * col.rgb, a);
 }
