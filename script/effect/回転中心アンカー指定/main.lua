@@ -94,8 +94,6 @@ elseif space >= 2 then
 	const has_camera = obj.getoption("camera_mode") ~= 0;
 	if has_camera then
 		const cp = obj.getoption("camera_param");
-		-- adjust by the field of view.
-		Z *= cp.d / 1024;
 
 		-- calculate camera rotation.
 		local Zx, Zy, Zz = cp.tx - cp.x, cp.ty - cp.y, cp.tz - cp.z;
@@ -110,11 +108,14 @@ elseif space >= 2 then
 		L = (Yx ^ 2 + Yy ^ 2 + Yz ^ 2) ^ 0.5;
 		Yx /= L; Yy /= L; Yz /= L
 
-		-- adjust by the camera rotation.
+		-- adjust by the field of view and the distance.
+		Z = cp.d * (1 + Z / 1024);
+
+		-- adjust by the camera rotation and position.
 		X, Y, Z =
-			Xx * X + Yx * Y + Zx * Z,
-			Xy * X + Yy * Y + Zy * Z,
-			Xz * X + Yz * Y + Zz * Z;
+			cp.x + Xx * X + Yx * Y + Zx * Z,
+			cp.y + Xy * X + Yy * Y + Zy * Z,
+			cp.z + Xz * X + Yz * Y + Zz * Z;
 	end
 
 	-- group controls.
