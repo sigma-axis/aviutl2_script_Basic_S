@@ -61,7 +61,7 @@ const function vector_normalize(x, y, z, w)
 	end
 end
 
----2つの四元数を乗算する．
+---2 つの四元数を乗算する．
 ---@param qr1 number 左の四元数の実部．
 ---@param qi1 number 左の四元数の i-虚部．
 ---@param qj1 number 左の四元数の j-虚部．
@@ -2579,15 +2579,19 @@ end
 
 ---時間制御繰り返しの実体．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
 ---@param c number 周期回数 (小数点以下の数値も含む).
----@param mode 0|1|nil 「モード」の値．指定は: `--param:モード/select/通常=0/往復=1,0`. 省略時は `0` 扱い．
+---@param mode 0|1|2|nil 「モード」の値．指定は: `--param:モード/select/通常=0/往復=1/反転往復=2,0`. 省略時は `0` 扱い．
 ---@return number # トラックバーの計算値．
 function track_curve_repeat(c, mode)
 	local v0, v1 = obj.getpoint(0), obj.getpoint(1);
 	local x = c % 1;
-	mode = mode or 0;
-	if mode == 1 then -- 往復
+	mode = mode ?? 0;
+	if mode > 0 then -- 往復 or 反転往復
 		x *= 2;
-		if x >= 1 then v0, v1, x = v1, v0, x - 1 end
+		if x >= 1 then
+			if mode == 1 then -- 往復
+				v0, v1, x = v1, v0, x - 1;
+			else x = 2 - x end -- 反転往復
+		end
 	end
 	return v0 + (v1 - v0) * obj.getpoint("timecontrol", "value", x * obj.getpoint("time", 1));
 end
