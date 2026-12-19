@@ -5,6 +5,7 @@
 --label:Basic_S\加工
 --filter
 --require:${LEAST_AVIUTL_VERSION}
+--separator:このスクリプトは「合成」に統合されたため非推奨です．
 ---$file:画像ファイル
 local file = ""
 
