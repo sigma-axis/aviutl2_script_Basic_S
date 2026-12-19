@@ -4,8 +4,8 @@ project:
     NAME: Basic_S
     AUTHOR: σ軸
     PUBLISH_PAGE: https://github.com/sigma-axis/aviutl2_script_Basic_S
-    LEAST_AVIUTL_VERSION: "2011400"
-    LEAST_AVIUTL_VERSION_STRING: "2.1.14"
+    LEAST_AVIUTL_VERSION: "2011600"
+    LEAST_AVIUTL_VERSION_STRING: "2.1.16"
     LEAST_INLINE_SCENE_S_VERSION_STRING: "v1.20"
 
 package:
@@ -116,7 +116,6 @@ scripts:
         path: script/effect/バッファをクリア/main.lua
 
       # 以下は更新凍結．
-      - path: script/obsolete/note.lua
       - label: 縁取りα
         path: script/obsolete/effect/縁取りα/main.lua
       - label: 画像ファイル合成
@@ -207,7 +206,6 @@ scripts:
         path: script/track/elastic/entire.lua
 
       # 以下は更新凍結．
-      - path: script/obsolete/note.lua
       - label: 等速移動(秒)
         path: script/obsolete/track/uniform/second.lua
       - label: 等速移動(フレーム)
