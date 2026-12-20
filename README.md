@@ -16,13 +16,13 @@
 
   http://spring-fragrance.mints.ne.jp/aviutl
 
-  - `2.1.22` で動作確認済み．
+  - `2.1.23` で動作確認済み．
 
 - **(推奨)** InlineScene_S
 
   https://github.com/sigma-axis/aviutl2_InlineScene_S
 
-  - `v1.20-wip` で動作確認済み．
+  - `v1.20` で動作確認済み．
 
   一部このプラグインに依存している機能があります．なくても他の機能は動作します．
 
@@ -184,6 +184,14 @@ However, usage documentation for this script in languages other than Japanese is
 | 「色オーバーフロー修正」適用後 | ![フレア/頭打ち/透過あり](https://github.com/user-attachments/assets/c8ad3a6f-8752-4c9d-81b7-cb24bce5e7d1) | |
 
 :arrow_right: [\[詳細\]](https://github.com/sigma-axis/aviutl2_script_Basic_S/wiki/色オーバーフロー修正)
+
+### ガンマ補正切り替え
+
+通常，各ピクセルに記録されている RGB の値はエネルギー単位の大きさではなく，[ガンマ補正](https://ja.wikipedia.org/wiki/ガンマ補正#Microsoft_Windows、Mac、sRGB_および_テレビ/ビデオの標準ガンマ)がかかっています．そのためグラデーションやぼかしなどで現れる中間色が暗く見える傾向が出てきます．
+
+このガンマ補正を解除してエネルギー単位の数値 (線形 RGB 色空間) に変換したり，逆にガンマ補正をかけたりするフィルタ効果です．グラデーションやぼかしなど，色を混ぜるタイプのフィルタ効果の前後に，「ガンマ補正解除」 :arrow_right: 「何かフィルタ」 :arrow_right: 「補正適用」と設定すると，エネルギー単位の混色になり，より自然に見えることがあります．
+
+<!-- :arrow_right: [\[詳細\]](https://github.com/sigma-axis/aviutl2_script_Basic_S/wiki/ガンマ補正切り替え) -->
 
 ### 回転中心
 

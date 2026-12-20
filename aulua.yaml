@@ -4,8 +4,8 @@ project:
     NAME: Basic_S
     AUTHOR: σ軸
     PUBLISH_PAGE: https://github.com/sigma-axis/aviutl2_script_Basic_S
-    LEAST_AVIUTL_VERSION: "2011600"
-    LEAST_AVIUTL_VERSION_STRING: "2.1.16"
+    LEAST_AVIUTL_VERSION: "2012300"
+    LEAST_AVIUTL_VERSION_STRING: "2.1.23"
     LEAST_INLINE_SCENE_S_VERSION_STRING: "v1.20"
 
 package:
