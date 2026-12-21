@@ -34,6 +34,7 @@
 ---     :  layer_rotation: boolean|number|nil,
 ---     :  layer_alpha: boolean|number|nil,
 ---     :  buff_type: string?,
+---     :  buff_keep_center: boolean|number|nil,
 ---     :  buff_keep_alpha: boolean|number|nil,
 ---     :  buff_clear_frm: boolean|number|nil,
 ---     :  buff_name: string?,
@@ -213,6 +214,11 @@ local layer_alpha = false
 local buff_type = 2
 
 --hide@buff_type:source_type~=5
+---$checksection:buff::回転中心を維持
+local buff_keep_center = true
+
+--hide@buff_keep_center:source_type~=5
+--hide@buff_keep_center:buff_type~=0
 ---$checksection:buff::アルファチャンネルを維持
 local buff_keep_alpha = true
 
@@ -614,6 +620,7 @@ elseif source_type == 5 then -- buffer.
 		};
 		buff_type = name2num[PI.buff_type] ?? buff_type;
 	end
+	buff_keep_center = basic_s.PI.as_bool(PI.buff_keep_center, buff_keep_center);
 	buff_keep_alpha = basic_s.PI.as_bool(PI.buff_keep_alpha, buff_keep_alpha);
 	buff_clear_frm = basic_s.PI.as_bool(PI.buff_clear_frm, buff_clear_frm);
 	if type(PI.buff_name) == "string" then buff_name = PI.buff_name end
@@ -629,7 +636,8 @@ elseif source_type == 5 then -- buffer.
 	if buff_type == 0 then
 		load_state = 1;
 		obj.ox, obj.oy, obj.oz = 0, 0, 0;
-		obj.cx, obj.cy, obj.cz = 0, 0, 0;
+		if not buff_keep_center then obj.cx = 0;obj.cy = 0 end
+		obj.cz = 0;
 		obj.rx, obj.ry, obj.rz = 0, 0, 0;
 		obj.sx, obj.sy, obj.sz = 1, 1, 1;
 		obj.alpha = 1;
