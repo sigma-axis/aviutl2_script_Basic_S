@@ -35,7 +35,7 @@ jobs:
           archive="aulua-${tag}-windows-x64.zip"
           mkdir -p aulua
           gh release download -R karoterra/aviutl2-aulua $tag -p $archive -D aulua
-          unzip aulua/$archive -d aulua
+          7z.exe x "aulua/$archive" -oaulua
           echo `pwd`/aulua > $GITHUB_PATH
 
       - name: Create package
