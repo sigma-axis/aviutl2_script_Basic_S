@@ -559,7 +559,7 @@ AviUtl (無印) の「縁取り」と同様，角が四角になる縁取りで�
   - `Basic_S.lua` の一部 API の仕様変更:
     1.  `execute_user_script()` の第2引数として変数名を指定するように．
 
-      既存のコードの呼び出しは，`execute_user_script(source, ...)` から `execute_user_script(source, "", ...)` に置き換えると以前と同じ動作をします (`...` の部分がない場合はそのまま省略して OK).
+        既存のコードの呼び出しは，`execute_user_script(source, ...)` から `execute_user_script(source, "", ...)` に置き換えると以前と同じ動作をします (`...` の部分がない場合はそのまま省略して OK).
 
 - **v2.93** (2026-10-16)
 
