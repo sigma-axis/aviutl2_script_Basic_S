@@ -28,15 +28,18 @@ jobs:
           submodules: recursive
 
       - name: Setup aulua
+        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          tag=$(gh api repos/karoterra/aviutl2-aulua/releases/latest --jq '.tag_name')
-          archive="aulua-${tag}-windows-x64.zip"
-          mkdir -p aulua
-          gh release download -R karoterra/aviutl2-aulua $tag -p $archive -D aulua
-          7z.exe x "aulua/$archive" -oaulua
-          echo `pwd`/aulua > $GITHUB_PATH
+          $tag = gh api repos/karoterra/aviutl2-aulua/releases/latest --jq '.tag_name'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = "aulua-${tag}-windows-x64.zip"
+          $dir = Join-Path $env:RUNNER_TEMP "aulua"
+          gh release download -R karoterra/aviutl2-aulua $tag -p $archive -D $dir
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Expand-Archive -LiteralPath (Join-Path $dir $archive) -DestinationPath $dir
+          $dir >> $env:GITHUB_PATH
 
       - name: Create package
         run: |
