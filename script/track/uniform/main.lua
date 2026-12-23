@@ -1,5 +1,5 @@
 --information:等速移動@Basic_S ${PACKAGE_VERSION} by ${AUTHOR}
---label:Basic_S
+--label:Basic_S\非推奨
 --require:${LEAST_AVIUTL_VERSION}
 --twopoint
 --param:単位/select/秒=0/フレーム=1,0
