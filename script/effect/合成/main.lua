@@ -269,7 +269,7 @@ local mode_anchor_base = 0
 ---$track:拡大率, min = 0, max = 5000, step = 0.001, scale = 0.16
 local zoom = 100
 
----$track:回転, min = -1440, max = 1440, step = 0.01, scale = 0.25
+---$track:回転, min = -3600, max = 3600, step = 0.01, scale = 0.1
 local rotate = 0
 
 ---$track:透明度, min = 0, max = 100, step = 0.01
@@ -278,7 +278,6 @@ local alpha = 0
 ---$checksection:サイズ固定
 local fixed_size = false
 
---hide@fixed_size:filter~=0
 --group:配置,false
 ---$checksection:補間なし
 local no_smooth = false

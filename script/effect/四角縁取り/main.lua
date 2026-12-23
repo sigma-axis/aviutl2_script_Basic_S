@@ -39,7 +39,7 @@ local Y = 0
 local zoom = 100
 
 --hide@zoom:file_image==0
----$track:回転, min = -1440, max = 1440, step = 0.01, scale = 0.25
+---$track:回転, min = -3600, max = 3600, step = 0.01, scale = 0.1
 local rotate = 0
 
 --hide@rotate:file_image==0

@@ -3,15 +3,15 @@
 --label:Basic_S\配置
 --require:${LEAST_AVIUTL_VERSION}
 ---$nolang: name
----$track:X, min = -1440, max = 1440, step = 0.01, scale = 0.25
+---$track:X, min = -3600, max = 3600, step = 0.01, scale = 0.1
 local X = 0
 
 ---$nolang: name
----$track:Y, min = -1440, max = 1440, step = 0.01, scale = 0.25
+---$track:Y, min = -3600, max = 3600, step = 0.01, scale = 0.1
 local Y = 0
 
 ---$nolang: name
----$track:Z, min = -1440, max = 1440, step = 0.01, scale = 0.25
+---$track:Z, min = -3600, max = 3600, step = 0.01, scale = 0.1
 local Z = 0
 
 --trackgroup@X,Y,Z:rot

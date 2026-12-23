@@ -2,7 +2,7 @@
 ---$script_tips:アンカーで指定したラインに沿った軸でオブジェクトを立体回転させます．
 --label:Basic_S\配置
 --require:${LEAST_AVIUTL_VERSION}
----$track:角度, min = -1440, max = 1440, step = 0.01, scale = 0.25
+---$track:角度, min = -3600, max = 3600, step = 0.01, scale = 0.1
 local angle = 0
 
 ---$track:回転軸X, min = -1024, max = 1024, step = 0.001, scale = 0.25

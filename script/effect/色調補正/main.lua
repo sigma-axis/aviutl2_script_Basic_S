@@ -15,7 +15,7 @@ local contrast = 100
 ---$track:ガンマ, min = -200, max = 200, step = 0.01, scale = 0.5
 local gamma = 0
 
----$track:色相, min = -1440, max = 1440, step = 0.01, scale = 0.25
+---$track:色相, min = -3600, max = 3600, step = 0.01, scale = 0.1
 local angle = 0
 
 ---$tips:輝度に乗算します．黒が原点．
