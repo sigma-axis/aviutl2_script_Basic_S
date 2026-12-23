@@ -2,7 +2,7 @@
 --hidemenu
 --information:画像バッファ合成@Basic_S v2.93 by σ軸
 ---$script_tips:現在オブジェクトや「仮想バッファ」，一時キャッシュの「キャッシュバッファ」などのバッファを，オブジェクトに合成します．
---label:Basic_S\加工
+--label:Basic_S\非推奨
 --filter
 --require:${LEAST_AVIUTL_VERSION}
 --separator:このスクリプトは「合成」に統合されたため非推奨です．
