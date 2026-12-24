@@ -90,12 +90,14 @@ jobs:
             if [[ $phase == 0 ]]; then
               if [[ $line =~ ^##*[[:space:]]{1,}'改版履歴'[[:space:]]*$ ]]; then phase=1; fi
             elif [[ $phase == 1 ]]; then
-              if [[ $line =~ ^-[[:space:]] ]]; then phase=2; fi
-            elif [[ $line =~ ^(-|##*)[[:space:]] ]]; then break
+              if [[ $line =~ ^##*[[:space:]] ]]; then phase=2; fi
+            elif [[ $line =~ ^##*[[:space:]] ]]; then break
             else
-              printf '%s\n' "${line:2}" >> ReleaseNotes.txt
+              printf '%s\n' "${line}" >> ReleaseNotes.txt
             fi
-          done < README.md
+          done < CHANGELOG.md
+          echo "### 過去の更新履歴" >> ReleaseNotes.txt
+          echo ":arrow_right: https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md" >> ReleaseNotes.txt
 
       - name: Release
         uses: softprops/action-gh-release@v3

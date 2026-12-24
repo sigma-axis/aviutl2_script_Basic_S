@@ -34,6 +34,8 @@ package:
   assets:
     - src: README.md
       dest: Script/{id}/README.md
+    - src: CHANGELOG.md
+      dest: Script/{id}/CHANGELOG.md
     - src: LICENSE
       dest: Script/{id}/LICENSE
   file_name: package.au2pkg.zip
