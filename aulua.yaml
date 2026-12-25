@@ -11,7 +11,7 @@ project:
 package:
   id: Basic_S
   name: 汎用スクリプト集 Basic_S
-  version: v3.01
+  version: v3.10-wip
   information: "{name} {version} by {AUTHOR}"
   script_sub_dir: ""
   uninstall_sub_folder_file: false
@@ -104,6 +104,8 @@ scripts:
         path: script/effect/小数ぼかし/main.lua
       - label: 四角縁取り
         path: script/effect/四角縁取り/main.lua
+      - label: ドロップシャドウ
+        path: script/effect/ドロップシャドウ/main.lua
       - label: 内側シャドウ
         path: script/effect/内側シャドウ/main.lua
       - label: 合成

@@ -12,7 +12,7 @@ local X = -40
 local Y = 24
 
 --trackgroup@X,Y:pos
----$track:濃さ, min = 0, max = 100, step = 0.01
+---$track:濃さ, min = 0, max = 3200, step = 0.01, scale = 0.03125
 local alpha = 40
 
 ---$track:拡散, min = 0, max = 500, step = 0.01, scale = 0.1
@@ -35,6 +35,11 @@ local color = 0x000000
 ---陰影 = 10
 ---明暗 = 11
 ---差分 = 12
+---alpha_add = 100
+---alpha_max = 101
+---alpha_sub = 102
+---alpha_add2 = 103
+---rgba_add = 104
 local blend = 0
 
 --group:パターン画像設定,false
@@ -58,20 +63,14 @@ local img_Y = 0
 ---     :  alpha: number?,
 ---     :  blur: number?,
 ---     :  color: number?,
+---     :  blend: string?,
 ---     :  file_image: string?,
 ---     :  img_X: number?,
 ---     :  img_Y: number?,
----     :  blend: string?,
 ---     :}
 ---$value:PI
 local PI = {}
 
---[[pixelshader@recol_img:
----$include "recol_img.hlsl"
-]]
---[[pixelshader@recol_one:
----$include "recol_one.hlsl"
-]]
 const obj, math, tonumber, type, assert = obj, math, tonumber, type, assert;
 const basic_s = require("Basic_S");
 
@@ -88,13 +87,13 @@ Y = tonumber(PI.Y) ?? Y;
 alpha = tonumber(PI.alpha) ?? alpha;
 blur = tonumber(PI.blur) ?? blur;
 color = tonumber(PI.color) ?? color;
+const blend_name = basic_s.PI.blend_mode(PI.blend, blend);
 file_image = type(PI.file_image) == "string" ? PI.file_image : file_image;
 img_X = tonumber(PI.img_X) ?? img_X;
 img_Y = tonumber(PI.img_Y) ?? img_Y;
-const blend_name = basic_s.PI.blend_mode(PI.blend, blend);
 
 -- normalize parameters.
-alpha = math.min(math.max(alpha / 100, 0), 1);
+alpha = math.max(alpha / 100, 0);
 blur = math.max(blur, 0);
 color = math.floor(0.5 + color) & 0xffffff;
 img_X = math.floor(0.5 + img_X);
@@ -119,9 +118,10 @@ else assert(obj.copybuffer("tempbuffer", "object")) end
 if has_image then
 	const obj_props = basic_s.save_obj_props();
 	if obj.load("image", file_image) then
-		obj.pixelshader("recol_img", "tempbuffer", { "tempbuffer", "object" }, {
+		obj.pixelshader("recol_img@ドロップシャドウ@Basic_S", "tempbuffer", { "tempbuffer", "object" }, {
 			math.floor((w - obj.w) / 2) + img_X + X, math.floor((h - obj.h) / 2) + img_Y + Y;
 			obj.w, obj.h;
+			-alpha, alpha;
 		});
 	else has_image = false end
 
@@ -130,7 +130,7 @@ if has_image then
 end
 if not has_image then
 	const r, g, b, a = basic_s.rgba_color_opt(color);
-	obj.pixelshader("recol_one", "object", "tempbuffer", { r, g, b, a });
+	obj.pixelshader("recol_one@ドロップシャドウ@Basic_S", "object", "tempbuffer", { r, g, b, a; -alpha, alpha; });
 end
 
 -- prepare the target to draw.
@@ -140,7 +140,7 @@ obj.pixelshader("unalpha@合成@Basic_S", "tempbuffer", cache_name);
 obj.setoption("drawtarget", "tempbuffer");
 const prev_blend = obj.getoption("blend");
 obj.setoption("blend", blend_name);
-obj.draw(0, 0, 0, 1, alpha);
+obj.draw();
 obj.setoption("blend", prev_blend);
 
 -- carve the image.

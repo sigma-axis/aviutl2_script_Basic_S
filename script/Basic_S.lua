@@ -468,8 +468,8 @@ local PI_choose_inner_loop_size, PI_choose_inner_loop_mode do
 	end
 end
 
-local PI_choose_blend_mode do
-	const name2num, num2code = {
+local PI_choose_blend_mode, PI_choose_blend_mode_frame do
+	const name2num, num2code, def_name = {
 		["通常"] = 0, ["加算"] = 1, ["減算"] = 2, ["乗算"] = 3, ["スクリーン"] = 4, ["オーバーレイ"] = 5,
 		["比較(明)"] = 6, ["比較(暗)"] = 7, ["輝度"] = 8, ["色差"] = 9,
 		["陰影"] = 10, ["明暗"] = 11, ["差分"] = 12,
@@ -478,7 +478,7 @@ local PI_choose_blend_mode do
 		[0] = "none", "add", "sub", "mul", "screen", "overlay",
 		"light", "dark", "brightness", "chroma", "shadow", "light_dark", "diff",
 		[100] = "alpha_add", [101] = "alpha_max", [102] = "alpha_sub", [103] = "alpha_add2", [104] = "rgba_add",
-	};
+	}, "元の合成モード";
 
 	---PI で「合成モード」指定を適用して，`obj.setoption("blend", ...)` に渡せる文字列に変換する．
 	---このパラメタは次の形式で指定されているものとする:
@@ -496,6 +496,25 @@ local PI_choose_blend_mode do
 			gui_value = name2num[pi_value] ?? gui_value;
 		end
 		return num2code[gui_value] ?? "none";
+	end
+	---PI で「合成モード」指定を適用して，`obj.setoption("blend", ...)` に渡せる文字列に変換する．フレームバッファ描画用に制限を加えたもの．
+	---このパラメタは次の形式で指定されているものとする:
+	---
+	---`--select@blend:合成モード=-1,元の合成モード=-1,通常=0,加算=1,減算=2,乗算=3,スクリーン=4,オーバーレイ=5,比較(明)=6,比較(暗)=7,輝度=8,色差=9,陰影=10,明暗=11,差分=12`
+	---
+	---`"alpha_add"` などの仮想バッファ専用合成モードは無効．
+	---@param pi_value any PI に渡ってきた値．
+	---@param gui_value integer 実際にスクリプトのパラメタとして渡ってきた値．
+	---@return string name # 合成モードの名前．
+	---@return boolean force # 合成モードの名前．
+	function PI_choose_blend_mode_frame(pi_value, gui_value)
+		if type(pi_value) == "string" then
+			gui_value = pi_value == def_name ? -1 :
+				(name2num[pi_value] ?? gui_value);
+		end
+		if gui_value < 0 then return "none", false end
+		gui_value = math.min(gui_value, 99);
+		return (num2code[gui_value] ?? "none"), true;
 	end
 end
 
@@ -2711,6 +2730,7 @@ return {
 		inner_loop_size = PI_choose_inner_loop_size,
 		inner_loop_mode = PI_choose_inner_loop_mode,
 		blend_mode = PI_choose_blend_mode,
+		blend_mode_frame = PI_choose_blend_mode_frame,
 		tile_mode = PI_choose_tile_mode,
 		composite_mode = PI_choose_composite_mode,
 	},
