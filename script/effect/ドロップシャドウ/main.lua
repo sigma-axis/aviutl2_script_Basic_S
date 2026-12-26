@@ -138,6 +138,8 @@ blur = math.max(blur, 0);
 color = math.floor(0.5 + color) & 0xffffff;
 col_alpha = math.min(math.max(col_alpha / 100, 0), 1);
 local has_image = #file_image >= 4;
+img_X = math.floor(0.5 + img_X);
+img_Y = math.floor(0.5 + img_Y);
 img_origin = math.min(math.max(math.floor(0.5 + img_origin), 0), 1);
 blur_dist = math.min(math.max(math.floor(0.5 + blur_dist), 0), 2);
 
@@ -147,21 +149,35 @@ blur_dist = math.min(math.max(math.floor(0.5 + blur_dist), 0), 2);
 const cache_name, w, h = "cache:basic_s/drop_shadow/obj", obj.w, obj.h;
 assert(obj.copybuffer(cache_name, "object"));
 if blur > 0 then basic_s.effect.prec_blur(blur, blur, 0, false, blur_dist) end
-const blur_w, blur_h = obj.w, obj.h;
+const blur_l, blur_t = (obj.w - w) / 2, (obj.h - h) / 2;
+local blur_r, blur_b = blur_l, blur_t;
 
 -- color the blurred shape.
 if has_image then
+	const dx, dy = X % 1, Y % 1;
+	if dx > 0 or dy > 0 then
+		-- erase fractional moves.
+		if dx > 0 then blur_r += 1; X += 0.5 - dx end
+		if dy > 0 then blur_b += 1; Y += 0.5 - dy end
+		obj.setoption("drawtarget", "tempbuffer",
+			blur_l + w + blur_r, blur_t + h + blur_b);
+		obj.draw(dx, dy);
+	end
+
 	local cx, cy = obj.getvalue("center");
 	cx += obj.cx; cy += obj.cy;
-	if img_origin == 0 then cx -= X; cy -= Y end
-	img_X += cx; img_Y += cy;
+	if img_origin > 0 then cx += X + dx; cy += Y + dy end
 
-	const cache_blur = draw ? "cache:basic_s/drop_shadow/blur" : "tempbuffer";
-	assert(obj.copybuffer(cache_blur, "object"));
+	const cache_blur = draw and dx == 0 and dy == 0 ?
+		"cache:basic_s/drop_shadow/blur" : "tempbuffer";
+	if dx == 0 and dy == 0 then
+		assert(obj.copybuffer(cache_blur, "object"));
+	end
 	const obj_props = basic_s.save_obj_props();
 	if obj.load("image", file_image) then
 		obj.pixelshader("recol_img", cache_blur, { cache_blur, "object" }, {
-			math.floor(0.5 + (blur_w - obj.w) / 2 + img_X), math.floor(0.5 + (blur_h - obj.h) / 2 + img_Y);
+			math.floor(0.5 + blur_l + (w - obj.w) / 2 + cx - X) + img_X,
+			math.floor(0.5 + blur_t + (h - obj.h) / 2 + cy - Y) + img_Y;
 			obj.w, obj.h;
 			alpha, 0; col_alpha;
 		});
@@ -180,6 +196,8 @@ end
 
 if draw then
 	-- draw directly to the framebuffer.
+	obj.setoption("drawtarget", "framebuffer");
+
 	const prev_blend = obj.getoption("blend");
 	if blend_force then obj.setoption("blend", blend_name, "force");
 	else obj.setoption("blend", blend_name) end
@@ -191,14 +209,14 @@ if draw then
 else
 	-- calculate the canvas size.
 	const pad_l, pad_r, pad_t, pad_b =
-		math.ceil(math.max((blur_w - w) / 2 - X, 0)),
-		math.ceil(math.max((blur_w - w) / 2 + X, 0)),
-		math.ceil(math.max((blur_h - h) / 2 - Y, 0)),
-		math.ceil(math.max((blur_h - h) / 2 + Y, 0));
+		math.ceil(math.max(blur_l - X, 0)),
+		math.ceil(math.max(blur_r + X, 0)),
+		math.ceil(math.max(blur_t - Y, 0)),
+		math.ceil(math.max(blur_b + Y, 0));
 	const dcx, dcy = (pad_l - pad_r) / 2, (pad_t - pad_b) / 2;
 
 	-- draw to tempbuffer.
-	if X == 0 and Y == 0 then
+	if pad_l == 0 and pad_r == 0 and pad_t == 0 and pad_b == 0 then
 		assert(obj.copybuffer("tempbuffer", "object"));
 		obj.setoption("drawtarget", "tempbuffer");
 	else

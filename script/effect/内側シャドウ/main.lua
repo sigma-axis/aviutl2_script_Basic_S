@@ -148,12 +148,12 @@ if has_image then
 	local cx, cy = obj.getvalue("center");
 	cx += obj.cx; cy += obj.cy;
 	if img_origin > 0 then cx += X; cy += Y end
-	img_X += cx; img_Y += cy;
 
 	const obj_props = basic_s.save_obj_props();
 	if obj.load("image", file_image) then
 		obj.pixelshader("recol_img@ドロップシャドウ@Basic_S", "tempbuffer", { "tempbuffer", "object" }, {
-			math.floor((w - obj.w) / 2) + img_X, math.floor((h - obj.h) / 2) + img_Y;
+			math.floor(0.5 + (w - obj.w) / 2 + cx) + img_X,
+			math.floor(0.5 + (h - obj.h) / 2 + cy) + img_Y;
 			obj.w, obj.h;
 			-alpha, alpha; 1;
 		});
