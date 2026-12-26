@@ -1,5 +1,5 @@
 --information:ドロップシャドウ@Basic_S ${PACKAGE_VERSION} by ${AUTHOR}
----$script_tips:標準よりも濃い影やパターン画像，合成モードの指定できるドロップシャドウ．
+---$script_tips:標準よりも濃い影や，パターン画像・合成モードの指定ができるドロップシャドウ．
 --label:Basic_S\装飾
 --require:${LEAST_AVIUTL_VERSION}
 ---$nolang: name

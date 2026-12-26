@@ -16,7 +16,7 @@
 
   http://spring-fragrance.mints.ne.jp/aviutl
 
-  - `2.1.23` で動作確認済み．
+  - `2.1.24` で動作確認済み．
 
 - **(推奨)** InlineScene_S
 
@@ -336,6 +336,16 @@ AviUtl (無印) の「縁取り」と同様，角が四角になる縁取りで�
 縁部分の透明度を指定したり，中をくり抜いて縁だけにしたり，内側縁取りなども可能です．パターン画像の指定も可能．
 
 :arrow_right: [\[詳細\]](https://github.com/sigma-axis/aviutl2_script_Basic_S/wiki/四角縁取り)
+
+### ドロップシャドウ
+
+<!-- TODO: ![ドロップシャドウの適用例]() -->
+
+標準の「ドロップシャドウ」に比べて，「濃さ」の強い影にしたり，パターン画像の指定もできる拡張版です．
+
+「影を別オブジェクトで描画」が ON の場合，合成モードの指定もできます．
+
+<!-- :arrow_right: [\[詳細\]](https://github.com/sigma-axis/aviutl2_script_Basic_S/wiki/ドロップシャドウ) -->
 
 ### 内側シャドウ
 
