@@ -66,12 +66,7 @@ range = tonumber(PI.range) ?? range;
 aspect = tonumber(PI.aspect) ?? aspect;
 luma_weight = tonumber(PI.luma_weight) ?? luma_weight;
 fixed_size = basic_s.PI.as_bool(PI.fixed_size, fixed_size);
-if PI.distribution then
-	const name2num = {
-		["矩形分布"] = 0, ["三角分布"] = 1, ["ガウス分布"] = 2
-	};
-	distribution = name2num[PI.distribution] ?? distribution;
-end
+distribution = basic_s.PI.blur_kernel(PI.distribution, distribution);
 
 -- normalize parameters.
 range = math.min(math.max(range, 0), 1000);
@@ -79,7 +74,6 @@ aspect = math.min(math.max(aspect / 100, -1), 1);
 luma_weight = math.min(math.max(luma_weight, 0), 60);
 if range == 0 then return end
 fixed_size = fixed_size or obj.getinfo("filter");
-distribution = math.min(math.max(math.floor(0.5 + distribution), 0), 2);
 
 --#endregion PI / normalize parameters.
 

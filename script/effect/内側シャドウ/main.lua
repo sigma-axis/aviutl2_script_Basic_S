@@ -112,12 +112,7 @@ if PI.img_origin then
 	const name2num = { ["元画像"] = 0, ["影部分"] = 1 };
 	img_origin = name2num[img_origin] ?? img_origin;
 end
-if PI.blur_dist then
-	const name2num = {
-		["矩形分布"] = 0, ["三角分布"] = 1, ["ガウス分布"] = 2
-	};
-	blur_dist = name2num[PI.blur_dist] ?? blur_dist;
-end
+blur_dist = basic_s.PI.blur_kernel(PI.blur_dist, blur_dist);
 
 -- normalize parameters.
 alpha = math.max(alpha / 100, 0);
@@ -127,7 +122,6 @@ img_X = math.floor(0.5 + img_X);
 img_Y = math.floor(0.5 + img_Y);
 local has_image = #file_image >= 4;
 img_origin = math.min(math.max(math.floor(0.5 + img_origin), 0), 1);
-blur_dist = math.min(math.max(math.floor(0.5 + blur_dist), 0), 2);
 
 --#endregion PI / normalize parameters.
 

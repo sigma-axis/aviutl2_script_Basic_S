@@ -518,6 +518,31 @@ local PI_choose_blend_mode, PI_choose_blend_mode_frame do
 	end
 end
 
+local PI_choose_blur_kernel do
+	---@alias blur_kernel
+	---|`0` 矩形分布
+	---|`1` 三角分布
+	---|`2` ガウス分布
+
+	const name2num = {
+		["矩形分布"] = 0, ["三角分布"] = 1, ["ガウス分布"] = 2
+	};
+
+	---PI で「ぼかしの種類」指定を適用する．
+	---このパラメタは次の形式で指定されているものとする:
+	---
+	---`--select@blur_kernel:ぼかしの種類=0,矩形分布=0,三角分布=1,ガウス分布=2`
+	---@param pi_value any PI に渡ってきた値．
+	---@param gui_value blur_kernel 実際にスクリプトのパラメタとして渡ってきた値．
+	---@return blur_kernel # 「ぼかしの種類」の数値．
+	function PI_choose_blur_kernel(pi_value, gui_value)
+		if type(pi_value) == "string" then
+			gui_value = name2num[pi_value] ?? gui_value;
+		end
+		return math_min(math_max(math_floor(0.5 + gui_value), 0), 2);
+	end
+end
+
 local PI_choose_tile_mode, PI_choose_composite_mode, is_composite_fixed_size do
 	---@alias mode_tile
 	---|`0` なし
@@ -1842,7 +1867,7 @@ end
 ---@param span_y number 縦方向のぼかし範囲，0 -- 1000.
 ---@param luma_weight number 光の強さ，0 -- 60.
 ---@param fixed_size boolean サイズ固定．
----@param distribution? `0`|`1`|`2` ぼかしの分布関数．0 -> 矩形分布，1 -> 三角分布，2 -> ガウス分布．
+---@param distribution? blur_kernel ぼかしの分布関数．
 function prec_blur(span_x, span_y, luma_weight, fixed_size, distribution)
 	-- cap by maximum size.
 	span_x = math_min(span_x, math_floor((image_max_w - obj.w) / 2));
@@ -2730,6 +2755,7 @@ return {
 		inner_loop_size = PI_choose_inner_loop_size,
 		inner_loop_mode = PI_choose_inner_loop_mode,
 		blend_mode = PI_choose_blend_mode,
+		blur_kernel = PI_choose_blur_kernel,
 		blend_mode_frame = PI_choose_blend_mode_frame,
 		tile_mode = PI_choose_tile_mode,
 		composite_mode = PI_choose_composite_mode,
