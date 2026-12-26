@@ -60,6 +60,12 @@ local img_Y = 0
 --hide@img_Y:file_image==0
 --trackgroup@img_X,img_Y:img_pos
 --group:その他,false
+---$select:ぼかしの種類
+---矩形分布 = 0
+---三角分布 = 1
+---ガウス分布 = 2
+local blur_dist = 1
+
 ---$nolang: name
 ---$tips:PI = {
 ---     :  X, Y: number?,
@@ -72,6 +78,7 @@ local img_Y = 0
 ---     :  file_image: string?,
 ---     :  img_X: number?,
 ---     :  img_Y: number?,
+---     :  blur_dist: string?,
 ---     :}
 ---$value:PI
 local PI = {}
@@ -104,6 +111,12 @@ const blend_name, blend_force = basic_s.PI.blend_mode_frame(PI.blend, blend);
 file_image = type(PI.file_image) == "string" ? PI.file_image : file_image;
 img_X = tonumber(PI.img_X) ?? img_X;
 img_Y = tonumber(PI.img_Y) ?? img_Y;
+if PI.blur_dist then
+	const name2num = {
+		["矩形分布"] = 0, ["三角分布"] = 1, ["ガウス分布"] = 2
+	};
+	blur_dist = name2num[PI.blur_dist] ?? blur_dist;
+end
 
 -- normalize parameters.
 alpha = math.max(alpha / 100, 0);
@@ -113,13 +126,14 @@ col_alpha = math.min(math.max(col_alpha / 100, 0), 1);
 img_X = math.floor(0.5 + img_X);
 img_Y = math.floor(0.5 + img_Y);
 local has_image = #file_image >= 4;
+blur_dist = math.min(math.max(math.floor(0.5 + blur_dist), 0), 2);
 
 --#endregion PI / normalize parameters.
 
 -- prepare for blending.
 const cache_name, w, h = "cache:basic_s/drop_shadow/obj", obj.w, obj.h;
 assert(obj.copybuffer(cache_name, "object"));
-if blur > 0 then basic_s.effect.prec_blur(blur, blur, 0, false, 1) end
+if blur > 0 then basic_s.effect.prec_blur(blur, blur, 0, false, blur_dist) end
 const blur_w, blur_h = obj.w, obj.h;
 
 -- color the blurred shape.
