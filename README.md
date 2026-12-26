@@ -345,7 +345,7 @@ AviUtl (無印) の「縁取り」と同様，角が四角になる縁取りで�
 
 「影を別オブジェクトで描画」が ON の場合，合成モードの指定もできます．
 
-<!-- :arrow_right: [\[詳細\]](https://github.com/sigma-axis/aviutl2_script_Basic_S/wiki/ドロップシャドウ) -->
+:arrow_right: [\[詳細\]](https://github.com/sigma-axis/aviutl2_script_Basic_S/wiki/ドロップシャドウ)
 
 ### 内側シャドウ
 
