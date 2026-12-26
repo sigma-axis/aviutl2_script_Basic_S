@@ -767,10 +767,10 @@ local execute_text_script do
 			if not text:find("<%?.-%?>") then return text end
 
 			-- prepare an environment for inner functions.
-			local mes_data = "";
+			const mes_data = buffer.new();
 			const function inner_mes(s)
 				if type(s) == "string" or type(s) == "number" then
-					mes_data ..= s;
+					mes_data:put(s);
 				else
 					error("bad argument #1 to 'mes' (string expected, got "..type(s)..")", 2);
 				end
@@ -791,9 +791,9 @@ local execute_text_script do
 					local f, c, e;
 					f, e = loadstring(script);
 					if f then
-						mes_data = "";
+						mes_data:reset();
 						c, e = pcall(setfenv(f, inner_G));
-						if c then return mes_data end -- successful.
+						if c then return (mes_data:get()) end -- successful.
 					end
 					print_script_error(tostring(e), script); -- error.
 				end
