@@ -202,8 +202,7 @@ if draw then
 	if blend_force then obj.setoption("blend", blend_name, "force");
 	else obj.setoption("blend", blend_name) end
 	obj.draw(X, Y);
-	if blend_force then obj.setoption("blend", prev_blend, "force");
-	else obj.setoption("blend", prev_blend) end
+	obj.setoption("blend", prev_blend);
 	obj.setoption("draw_state", false);
 	assert(obj.copybuffer("object", cache_name));
 else
