@@ -40,11 +40,11 @@ end
 --#region quaternion / rotation operations.
 
 ---1--4 次元のベクトルを正規化する．0 の場合は 0 を返す．
----@param x number 第 1 成分．
----@param y number? 第 2 成分 (2 次元以上).
----@param z number? 第 3 成分 (3 次元以上).
----@param w number? 第 4 成分 (4 次元).
----@return number x1, number ... 正規化したベクトルの各成分．
+---@param x number # 第 1 成分．
+---@param y number? # 第 2 成分 (2 次元以上).
+---@param z number? # 第 3 成分 (3 次元以上).
+---@param w number? # 第 4 成分 (4 次元).
+---@return number x1, number ... # 正規化したベクトルの各成分．
 const function vector_normalize(x, y, z, w)
 	if w then
 		local l = (x ^ 2 + y ^ 2 + z ^ 2 + w ^ 2) ^ 0.5;
@@ -64,15 +64,15 @@ const function vector_normalize(x, y, z, w)
 end
 
 ---2 つの四元数を乗算する．
----@param qr1 number 左の四元数の実部．
----@param qi1 number 左の四元数の i-虚部．
----@param qj1 number 左の四元数の j-虚部．
----@param qk1 number 左の四元数の k-虚部．
----@param qr2 number 右の四元数の実部．
----@param qi2 number 右の四元数の i-虚部．
----@param qj2 number 右の四元数の j-虚部．
----@param qk2 number 右の四元数の k-虚部．
----@return number qr, number qi, number qj, number qk 計算結果のそれぞれ実部，i-虚部，j-虚部，k-虚部．
+---@param qr1 number # 左の四元数の実部．
+---@param qi1 number # 左の四元数の i-虚部．
+---@param qj1 number # 左の四元数の j-虚部．
+---@param qk1 number # 左の四元数の k-虚部．
+---@param qr2 number # 右の四元数の実部．
+---@param qi2 number # 右の四元数の i-虚部．
+---@param qj2 number # 右の四元数の j-虚部．
+---@param qk2 number # 右の四元数の k-虚部．
+---@return number qr, number qi, number qj, number qk # 計算結果のそれぞれ実部，i-虚部，j-虚部，k-虚部．
 const function quat_mult(qr1, qi1, qj1, qk1, qr2, qi2, qj2, qk2)
 	return
 		qr1 * qr2 - qi1 * qi2 - qj1 * qj2 - qk1 * qk2,
@@ -81,12 +81,12 @@ const function quat_mult(qr1, qi1, qj1, qk1, qr2, qi2, qj2, qk2)
 		qr1 * qk2 + qi1 * qj2 - qj1 * qi2 + qk1 * qr2;
 end
 ---四元数の回転を x 倍の角度にする．四元数は正規化されている必要はない．
----@param x number 角度に乗じる係数．
----@param qr number 四元数の実部．
----@param qi number 四元数の i-虚部．
----@param qj number 四元数の j-虚部．
----@param qk number 四元数の k-虚部．
----@return number qr, number qi, number qj, number qk 計算結果のそれぞれ実部，i-虚部，j-虚部，k-虚部．正規化済みで `qr >= 0`.
+---@param x number # 角度に乗じる係数．
+---@param qr number # 四元数の実部．
+---@param qi number # 四元数の i-虚部．
+---@param qj number # 四元数の j-虚部．
+---@param qk number # 四元数の k-虚部．
+---@return number qr, number qi, number qj, number qk # 計算結果のそれぞれ実部，i-虚部，j-虚部，k-虚部．正規化済みで `qr >= 0`.
 const function quat_power(x, qr, qi, qj, qk)
 	local l = qi ^ 2 + qj ^ 2 + qk ^ 2;
 	if l <= 0 then return 1, 0, 0, 0 end
@@ -99,10 +99,10 @@ const function quat_power(x, qr, qi, qj, qk)
 end
 
 ---X, Y, Z 軸それぞれの回転の合成を四元数で表現する．回転は Z -> Y -> X の順に適用されるものとする．
----@param rx number X 軸回転角度，ラジアン単位．
----@param ry number Y 軸回転角度，ラジアン単位．
----@param rz number Z 軸回転角度，ラジアン単位．
----@return number qr, number qi, number qj, number qk 計算結果のそれぞれ実部，i-虚部，j-虚部，k-虚部．正規化済みで `qr >= 0`. 回転は $Xi + Yj + Zk = q (xi + yj + zk) q ^ -1$ の形式．
+---@param rx number # X 軸回転角度，ラジアン単位．
+---@param ry number # Y 軸回転角度，ラジアン単位．
+---@param rz number # Z 軸回転角度，ラジアン単位．
+---@return number qr, number qi, number qj, number qk # 計算結果のそれぞれ実部，i-虚部，j-虚部，k-虚部．正規化済みで `qr >= 0`. 回転は $Xi + Yj + Zk = q (xi + yj + zk) q ^ -1$ の形式．
 const function angle_euler_to_quat(rx, ry, rz)
 	const cx, sx, cy, sy, cz, sz =
 		math_cos(rx / 2), math_sin(rx / 2),
@@ -120,11 +120,11 @@ const function angle_euler_to_quat(rx, ry, rz)
 	return qr, qi, qj, qk;
 end
 ---指定軸による指定角度の回転を四元数で表現する．指定した回転軸は正規化されている必要はない．
----@param axis_x number 回転軸の X 成分．
----@param axis_y number 回転軸の Y 成分．
----@param axis_z number 回転軸の Z 成分．
----@param angle number 回転角度．ラジアン単位で指定．方向は，X 軸の回転だと Y > 0 の部分が Z > 0 に移動する方向に正．
----@return number qr, number qi, number qj, number qk 計算結果のそれぞれ実部，i-虚部，j-虚部，k-虚部．正規化済みで `qr >= 0`. 回転は $Xi + Yj + Zk = q (xi + yj + zk) q ^ -1$ の形式．
+---@param axis_x number # 回転軸の X 成分．
+---@param axis_y number # 回転軸の Y 成分．
+---@param axis_z number # 回転軸の Z 成分．
+---@param angle number # 回転角度．ラジアン単位で指定．方向は，X 軸の回転だと Y > 0 の部分が Z > 0 に移動する方向に正．
+---@return number qr, number qi, number qj, number qk # 計算結果のそれぞれ実部，i-虚部，j-虚部，k-虚部．正規化済みで `qr >= 0`. 回転は $Xi + Yj + Zk = q (xi + yj + zk) q ^ -1$ の形式．
 const function angle_axis_to_quat(axis_x, axis_y, axis_z, angle)
 	local l = axis_x ^ 2 + axis_y ^ 2 + axis_z ^ 2;
 	if l <= 0 then return 1, 0, 0, 0 end
@@ -142,11 +142,11 @@ local angle_quat_to_euler do
 		return 2 * math_atan2(y1, x1);
 	end
 	---四元数による回転を X, Y, Z 軸回転の合成として表現する．四元数は正規化されている必要はない．回転は $Xi + Yj + Zk = q (xi + yj + zk) q ^ -1$ の形式．
-	---@param qr number 四元数の実部．
-	---@param qi number 四元数の i-虚部．
-	---@param qj number 四元数の j-虚部．
-	---@param qk number 四元数の k-虚部．
-	---@return number rx, number ry, number rz X, Y, Z 軸それぞれの回転角度，ラジアン単位．回転は Z -> Y -> X の順に適用されるものとする．
+	---@param qr number # 四元数の実部．
+	---@param qi number # 四元数の i-虚部．
+	---@param qj number # 四元数の j-虚部．
+	---@param qk number # 四元数の k-虚部．
+	---@return number rx, number ry, number rz # X, Y, Z 軸それぞれの回転角度，ラジアン単位．回転は Z -> Y -> X の順に適用されるものとする．
 	function angle_quat_to_euler(qr, qi, qj, qk)
 		const Rx = math_atan2(
 			2 * (qr * qi - qj * qk),
@@ -162,11 +162,11 @@ local angle_quat_to_euler do
 end
 
 ---四元数が表す回転を表す行列を計算する．四元数は正規化済みとする．回転は $Xi + Yj + Zk = q (xi + yj + zk) q ^ -1$ の形式．
----@param qr number 四元数の実部．
----@param qi number 四元数の i-虚部．
----@param qj number 四元数の j-虚部．
----@param qk number 四元数の k-虚部．
----@return number m11, number m12, number m13, number m21, number m22, number m23, number m31, number m32, number m33 計算結果の行列．X = m11 * x + m12 * y + m13 * z の形で変換する．
+---@param qr number # 四元数の実部．
+---@param qi number # 四元数の i-虚部．
+---@param qj number # 四元数の j-虚部．
+---@param qk number # 四元数の k-虚部．
+---@return number m11, number m12, number m13, number m21, number m22, number m23, number m31, number m32, number m33 # 計算結果の行列．X = m11 * x + m12 * y + m13 * z の形で変換する．
 const function angle_quat_to_matrix(qr, qi, qj, qk)
 	-- matrix that represents the transform:
 	--   Xi + Yj + Zk = q (xi + yj + zk) q ^ -1.
@@ -181,10 +181,10 @@ const function angle_quat_to_matrix(qr, qi, qj, qk)
 		ki - rj, jk + ri, R - I - J + K;
 end
 ---X, Y, Z 軸回転の合成を行列で表現する．回転は Z -> Y -> X の順に適用されるものとする．
----@param rx number X 軸回転角度，ラジアン単位．
----@param ry number Y 軸回転角度，ラジアン単位．
----@param rz number Z 軸回転角度，ラジアン単位．
----@return number m11, number m12, number m13, number m21, number m22, number m23, number m31, number m32, number m33 計算結果の行列．X = m11 * x + m12 * y + m13 * z の形で変換する．
+---@param rx number # X 軸回転角度，ラジアン単位．
+---@param ry number # Y 軸回転角度，ラジアン単位．
+---@param rz number # Z 軸回転角度，ラジアン単位．
+---@return number m11, number m12, number m13, number m21, number m22, number m23, number m31, number m32, number m33 # 計算結果の行列．X = m11 * x + m12 * y + m13 * z の形で変換する．
 const function angle_euler_to_matrix(rx, ry, rz)
 	const cx, sx, cy, sy, cz, sz =
 		math_cos(rx), math_sin(rx),
@@ -197,14 +197,14 @@ const function angle_euler_to_matrix(rx, ry, rz)
 end
 
 ---点 (x, y, z) に対して四元数による回転を適用する．四元数は正規化済みとする．回転は $Xi + Yj + Zk = q (xi + yj + zk) q ^ -1$ の形式．
----@param x number 点の X 座標．
----@param y number 点の Y 座標．
----@param z number 点の Z 座標．
----@param qr number 四元数の実部．
----@param qi number 四元数の i-虚部．
----@param qj number 四元数の j-虚部．
----@param qk number 四元数の k-虚部．
----@return number x, number y, number z 計算結果の座標．
+---@param x number # 点の X 座標．
+---@param y number # 点の Y 座標．
+---@param z number # 点の Z 座標．
+---@param qr number # 四元数の実部．
+---@param qi number # 四元数の i-虚部．
+---@param qj number # 四元数の j-虚部．
+---@param qk number # 四元数の k-虚部．
+---@return number x, number y, number z # 計算結果の座標．
 const function angle_quat_apply(x, y, z, qr, qi, qj, qk)
 	-- local r;
 	-- r, x, y, z = quat_mult(qr, qi, qj, qk, quat_mult(0, x, y, z, qr, -qi, -qj, -qk));
@@ -216,13 +216,13 @@ const function angle_quat_apply(x, y, z, qr, qi, qj, qk)
 		m31 * x + m32 * y + m33 * z;
 end
 ---点 (x, y, z) に対してX, Y, Z 軸回転の合成を適用する．回転は Z -> Y -> X の順に適用されるものとする．
----@param x number 点の X 座標．
----@param y number 点の Y 座標．
----@param z number 点の Z 座標．
----@param rx number X 軸回転角度，ラジアン単位．
----@param ry number Y 軸回転角度，ラジアン単位．
----@param rz number Z 軸回転角度，ラジアン単位．
----@return number x, number y, number z 計算結果の座標．
+---@param x number # 点の X 座標．
+---@param y number # 点の Y 座標．
+---@param z number # 点の Z 座標．
+---@param rx number # X 軸回転角度，ラジアン単位．
+---@param ry number # Y 軸回転角度，ラジアン単位．
+---@param rz number # Z 軸回転角度，ラジアン単位．
+---@return number x, number y, number z # 計算結果の座標．
 const function angle_euler_apply(x, y, z, rx, ry, rz)
 	const cx, sx, cy, sy, cz, sz =
 		math_cos(rx), math_sin(rx),
@@ -239,8 +239,8 @@ end
 --#region parameter helpers.
 
 ---PI で `boolean|number|nil` での指定を適用する．number の場合，0 を false 扱い，0 以外を true 扱いとする．
----@param pi_value any PI に渡ってきた値．
----@param gui_value boolean 実際にスクリプトのパラメタとして渡ってきた値．
+---@param pi_value any # PI に渡ってきた値．
+---@param gui_value boolean # 実際にスクリプトのパラメタとして渡ってきた値．
 ---@return boolean
 const function PI_as_bool(pi_value, gui_value)
 	return type(pi_value) == "boolean" ? pi_value :
@@ -271,8 +271,8 @@ local PI_choose_anchor_base, anchor_base_pos do
 	---このパラメタは次の形式で指定されているものとする:
 	---
 	---`--select@mode_anchor_base:アンカー基準=0,回転中心=0,左上=1,上=2,右上=3,左=4,中央=5,右=6,左下=7,下=8,右下=9`
-	---@param pi_value any PI に渡ってきた値．
-	---@param gui_value anchor_base 実際にスクリプトのパラメタとして渡ってきた値．
+	---@param pi_value any # PI に渡ってきた値．
+	---@param gui_value anchor_base # 実際にスクリプトのパラメタとして渡ってきた値．
 	---@return anchor_base
 	function PI_choose_anchor_base(pi_value, gui_value)
 		if type(pi_value) == "string" then
@@ -282,8 +282,8 @@ local PI_choose_anchor_base, anchor_base_pos do
 	end
 
 	---アンカー基準になるオブジェクト内座標を取得する．
-	---@param anchor_base anchor_base アンカー基準を表す数値．
-	---@return number x, number y アンカー基準の座標．
+	---@param anchor_base anchor_base # アンカー基準を表す数値．
+	---@return number x, number y # アンカー基準の座標．
 	function anchor_base_pos(anchor_base)
 		if anchor_base == 0 then
 			const cx, cy, _ = obj.getvalue("center");
@@ -337,8 +337,8 @@ local PI_choose_corner_shape, PI_choose_corner_radii, normalize_corner_shape, no
 	---このパラメタは次の形式で指定されているものとする:
 	---
 	---`--select@shape:形状=0,円=0,円(凹)=1,菱形=2,四角形(凹)=3,正8角形=4,正8角形(凹)=5,正8角形(凹斜)=6,正12角形=7,正12角形(凹)=8,正12角形(凹斜)=9,スパイク=10,スパイク(凹)=11`
-	---@param pi_value any PI に渡ってきた値．
-	---@param gui_value round_corners_shape_set 実際にスクリプトのパラメタとして渡ってきた値．
+	---@param pi_value any # PI に渡ってきた値．
+	---@param gui_value round_corners_shape_set # 実際にスクリプトのパラメタとして渡ってきた値．
 	---@return round_corners_shape_set
 	function PI_choose_corner_shape(pi_value, gui_value)
 		if type(pi_value) == "string" then
@@ -375,8 +375,8 @@ local PI_choose_corner_shape, PI_choose_corner_radii, normalize_corner_shape, no
 	end
 
 	---PI で四隅丸めの「半径」指定を適用する．
-	---@param pi_value any PI に渡ってきた値．
-	---@param gui_value round_corners_radii_set 実際にスクリプトのパラメタとして渡ってきた値．
+	---@param pi_value any # PI に渡ってきた値．
+	---@param gui_value round_corners_radii_set # 実際にスクリプトのパラメタとして渡ってきた値．
 	---@return round_corners_radii_set
 	function PI_choose_corner_radii(pi_value, gui_value)
 		if type(pi_value) == "number" then
@@ -408,8 +408,8 @@ local PI_choose_cut_move_interpolate do
 	---このパラメタは次の形式で指定されているものとする:
 	---
 	---`--select@mode_padding:余白処理=0,空白=0,半透明=1,補間=2,引き伸ばし=3`
-	---@param pi_value any PI に渡ってきた値．
-	---@param gui_value cut_move_interpolate 実際にスクリプトのパラメタとして渡ってきた値．
+	---@param pi_value any # PI に渡ってきた値．
+	---@param gui_value cut_move_interpolate # 実際にスクリプトのパラメタとして渡ってきた値．
 	---@return cut_move_interpolate
 	function PI_choose_cut_move_interpolate(pi_value, gui_value)
 		if type(pi_value) == "string" then
@@ -437,8 +437,8 @@ local PI_choose_inner_loop_size, PI_choose_inner_loop_mode do
 	---このパラメタは次の形式で指定されているものとする:
 	---
 	---`--select@unit_x:幅指定=0,回数=0,サイズ(近似)=1,サイズ(上限)=2,サイズ(下限)=3,サイズ(境界不連続)=4,サイズ(拡縮あり)=5,全体サイズ(近似)=6,全体サイズ(上限)=7,全体サイズ(下限)=8,全体サイズ(境界不連続)=9,全体サイズ(拡縮あり)=10`
-	---@param pi_value any PI に渡ってきた値．
-	---@param gui_value inner_loop_size 実際にスクリプトのパラメタとして渡ってきた値．
+	---@param pi_value any # PI に渡ってきた値．
+	---@param gui_value inner_loop_size # 実際にスクリプトのパラメタとして渡ってきた値．
 	---@return inner_loop_size
 	function PI_choose_inner_loop_size(pi_value, gui_value)
 		if type(pi_value) == "string" then
@@ -457,8 +457,8 @@ local PI_choose_inner_loop_size, PI_choose_inner_loop_mode do
 	---このパラメタは次の形式で指定されているものとする:
 	---
 	---`--select@loop_x:ループX=0,ループ=0,ミラー=1,ミラー(半ピクセル端)=2,引き伸ばし=3`
-	---@param pi_value any PI に渡ってきた値．
-	---@param gui_value inner_loop_mode 実際にスクリプトのパラメタとして渡ってきた値．
+	---@param pi_value any # PI に渡ってきた値．
+	---@param gui_value inner_loop_mode # 実際にスクリプトのパラメタとして渡ってきた値．
 	---@return inner_loop_mode
 	function PI_choose_inner_loop_mode(pi_value, gui_value)
 		if type(pi_value) == "string" then
@@ -488,8 +488,8 @@ local PI_choose_blend_mode, PI_choose_blend_mode_frame do
 	---`--select@blend:合成モード=0,通常=0,加算=1,減算=2,乗算=3,スクリーン=4,オーバーレイ=5,比較(明)=6,比較(暗)=7,輝度=8,色差=9,陰影=10,明暗=11,差分=12,alpha_add=100,alpha_max=101,alpha_sub=102,alpha_add2=103,rgba_add=104`
 	---
 	---この他にも `"alpha_add"` などの仮想バッファ専用合成モードも `pi_value` として有効．
-	---@param pi_value any PI に渡ってきた値．
-	---@param gui_value integer 実際にスクリプトのパラメタとして渡ってきた値．
+	---@param pi_value any # PI に渡ってきた値．
+	---@param gui_value integer # 実際にスクリプトのパラメタとして渡ってきた値．
 	---@return string # 合成モードの名前．
 	function PI_choose_blend_mode(pi_value, gui_value)
 		if type(pi_value) == "string" then
@@ -503,8 +503,8 @@ local PI_choose_blend_mode, PI_choose_blend_mode_frame do
 	---`--select@blend:合成モード=-1,元の合成モード=-1,通常=0,加算=1,減算=2,乗算=3,スクリーン=4,オーバーレイ=5,比較(明)=6,比較(暗)=7,輝度=8,色差=9,陰影=10,明暗=11,差分=12`
 	---
 	---`"alpha_add"` などの仮想バッファ専用合成モードは無効．
-	---@param pi_value any PI に渡ってきた値．
-	---@param gui_value integer 実際にスクリプトのパラメタとして渡ってきた値．
+	---@param pi_value any # PI に渡ってきた値．
+	---@param gui_value integer # 実際にスクリプトのパラメタとして渡ってきた値．
 	---@return string name # 合成モードの名前．
 	---@return boolean force # 合成モードの名前．
 	function PI_choose_blend_mode_frame(pi_value, gui_value)
@@ -532,8 +532,8 @@ local PI_choose_blur_kernel do
 	---このパラメタは次の形式で指定されているものとする:
 	---
 	---`--select@blur_kernel:ぼかしの種類=0,矩形分布=0,三角分布=1,ガウス分布=2`
-	---@param pi_value any PI に渡ってきた値．
-	---@param gui_value blur_kernel 実際にスクリプトのパラメタとして渡ってきた値．
+	---@param pi_value any # PI に渡ってきた値．
+	---@param gui_value blur_kernel # 実際にスクリプトのパラメタとして渡ってきた値．
 	---@return blur_kernel # 「ぼかしの種類」の数値．
 	function PI_choose_blur_kernel(pi_value, gui_value)
 		if type(pi_value) == "string" then
@@ -557,8 +557,8 @@ local PI_choose_tile_mode, PI_choose_composite_mode, is_composite_fixed_size do
 	---このパラメタは次の形式で指定されているものとする:
 	---
 	---`--select@mode_tile:画像ループ=0,なし=0,横=1,縦=2,縦横=3`
-	---@param pi_value any PI に渡ってきた値．
-	---@param gui_value mode_tile 実際にスクリプトのパラメタとして渡ってきた値．
+	---@param pi_value any # PI に渡ってきた値．
+	---@param gui_value mode_tile # 実際にスクリプトのパラメタとして渡ってきた値．
 	---@return mode_tile # 「画像ループ」の数値．
 	function PI_choose_tile_mode(pi_value, gui_value)
 		if type(pi_value) == "string" then
@@ -587,8 +587,8 @@ local PI_choose_tile_mode, PI_choose_composite_mode, is_composite_fixed_size do
 	---このパラメタは次の形式で指定されているものとする:
 	---
 	---`--select@mode_draw:モード=0,前方から合成=0,前方から合成(クリッピング)=1,後方から合成=2,後方から合成(クリッピング)=3,アルファ値を乗算=4,色情報を上書き=5,輝度をアルファ値として上書き=6,輝度をアルファ値として乗算=7`
-	---@param pi_value any PI に渡ってきた値．
-	---@param gui_value mode_composite 実際にスクリプトのパラメタとして渡ってきた値．
+	---@param pi_value any # PI に渡ってきた値．
+	---@param gui_value mode_composite # 実際にスクリプトのパラメタとして渡ってきた値．
 	---@return mode_composite # 「モード」の数値．
 	function PI_choose_composite_mode(pi_value, gui_value)
 		if type(pi_value) == "string" then
@@ -607,16 +607,16 @@ local PI_choose_tile_mode, PI_choose_composite_mode, is_composite_fixed_size do
 end
 
 ---サイズと縦横比から幅と高さを計算する．
----@param size number サイズ．
----@param aspect number 縦横比，正で縦長，負で横長，-1.0 -- 1.0.
----@return number width, number height 求める幅と高さ．
+---@param size number # サイズ．
+---@param aspect number # 縦横比，正で縦長，負で横長，-1.0 -- 1.0.
+---@return number width, number height # 求める幅と高さ．
 const function size_from_aspect(size, aspect)
 	return math_min(1 - aspect, 1) * size, math_min(1 + aspect, 1) * size;
 end
 
 ---`--color@...` 指定での色を RGBA に分解する．`nil` に対しては完全透明色として扱う．
----@param color integer? 色を `0xRRGGBB` の形で表す整数．
----@return number R, number G, number B, number A それぞれ色の R, G, B, A 成分．
+---@param color integer? # 色を `0xRRGGBB` の形で表す整数．
+---@return number R, number G, number B, number A # それぞれ色の R, G, B, A 成分．
 const function rgba_color_opt(color)
 	if color then
 		return
@@ -627,14 +627,14 @@ const function rgba_color_opt(color)
 end
 
 ---2 つの立体回転を補間する．
----@param t number 補間の比率．0.0 で `rx1`, `ry1`, `rz1`, 1.0 で `rx2`, `ry2`, `rz2`.
----@param rx1 number 1 つ目の X 軸回転，ラジアン単位．
----@param ry1 number 1 つ目の Y 軸回転，ラジアン単位．
----@param rz1 number 1 つ目の Z 軸回転，ラジアン単位．
----@param rx2 number 2 つ目の X 軸回転，ラジアン単位．
----@param ry2 number 2 つ目の Y 軸回転，ラジアン単位．
----@param rz2 number 2 つ目の Z 軸回転，ラジアン単位．
----@return number rx, number ry, number rz 補間結果の立体回転．
+---@param t number # 補間の比率．0.0 で `rx1`, `ry1`, `rz1`, 1.0 で `rx2`, `ry2`, `rz2`.
+---@param rx1 number # 1 つ目の X 軸回転，ラジアン単位．
+---@param ry1 number # 1 つ目の Y 軸回転，ラジアン単位．
+---@param rz1 number # 1 つ目の Z 軸回転，ラジアン単位．
+---@param rx2 number # 2 つ目の X 軸回転，ラジアン単位．
+---@param ry2 number # 2 つ目の Y 軸回転，ラジアン単位．
+---@param rz2 number # 2 つ目の Z 軸回転，ラジアン単位．
+---@return number rx, number ry, number rz # 補間結果の立体回転．
 const function interpolate_angles_3d(t, rx1, ry1, rz1, rx2, ry2, rz2)
 	-- calculate the two quaternions.
 	const q1r, q1i, q1j, q1k = angle_euler_to_quat(rx1, ry1, rz1);
@@ -649,12 +649,12 @@ const function interpolate_angles_3d(t, rx1, ry1, rz1, rx2, ry2, rz2)
 end
 
 ---トラックバースクリプトの加速/減速設定で ease-in/out/in-out/out-in を調整するものを，ease-in に帰着させる．
----@param time number 0.0 -- 1.0 に正規化した時間．
----@param value1 number 0.0 に対応する値．
----@param value2 number 1.0 に対応する値．
----@param accel boolean 加速が ON かどうか．
----@param decel boolean 減速が ON かどうか．
----@return number time, number value1, number value2 改変した `time`, `value1`, `value2`. これを元に ease-in として計算する．
+---@param time number # 0.0 -- 1.0 に正規化した時間．
+---@param value1 number # 0.0 に対応する値．
+---@param value2 number # 1.0 に対応する値．
+---@param accel boolean # 加速が ON かどうか．
+---@param decel boolean # 減速が ON かどうか．
+---@return number time, number value1, number value2 # 改変した `time`, `value1`, `value2`. これを元に ease-in として計算する．
 const function reduce_inout_ease(time, value1, value2, accel, decel)
 	if accel == decel then
 		if time < 0.5 then time, value2, decel = 2 * time, (value1 + value2) / 2, not decel;
@@ -674,18 +674,18 @@ const function save_obj_props()
 	return { obj.ox, obj.oy, obj.oz, obj.cx, obj.cy, obj.cz, obj.rx, obj.ry, obj.rz, obj.sx, obj.sy, obj.sz, obj.alpha };
 end
 ---restores fields of `obj` by the table returned from `save_obj_props()`.
----@param obj_props number[] the return value of `save_obj_props()` containing fields of `obj` that were possibly discarded.
+---@param obj_props number[] # the return value of `save_obj_props()` containing fields of `obj` that were possibly discarded.
 const function load_obj_props(obj_props)
 	---@cast unpack function
 	obj.ox, obj.oy, obj.oz, obj.cx, obj.cy, obj.cz, obj.rx, obj.ry, obj.rz, obj.sx, obj.sy, obj.sz, obj.alpha = unpack(obj_props);
 end
 
 ---画像サイズを変更するとき，最大画像サイズを超えないように頭打ちをかける．無駄に切り取らず，なるべく中央に配置，変化も連続になるように計算する．
----@param L number 画像の左端の座標．
----@param R number 画像の右端の座標．
----@param T number 画像の上端の座標．
----@param B number 画像の下端の座標．
----@return number L1, number R1, number T1, number B1 補正結果．
+---@param L number # 画像の左端の座標．
+---@param R number # 画像の右端の座標．
+---@param T number # 画像の上端の座標．
+---@param B number # 画像の下端の座標．
+---@return number L1, number R1, number T1, number B1 # 補正結果．
 const function limit_image_extent(L, R, T, B)
 	-- cap to the maximum size.
 	if R - L > image_max_w then
@@ -708,8 +708,8 @@ const function limit_image_extent(L, R, T, B)
 end
 
 ---スクリプトのエラーメッセージを，AviUtl2 標準の書式を真似て出力．
----@param err_mes string エラーメッセージ．
----@param source string エラーを発したスクリプトコード．
+---@param err_mes string # エラーメッセージ．
+---@param source string # エラーを発したスクリプトコード．
 const function print_script_error(err_mes, source)
 	local n, err_desc = err_mes:match("%]:(%d+):%s(.-)$");
 	n = tonumber(n);
@@ -738,11 +738,11 @@ local execute_user_script do
 	end
 
 	---ユーザー入力のスクリプトを実行する．エラーが起きた場合は相応の書式でログに出力する．
-	---@param source string ソースコード．
-	---@param var_names string? 追加のローカル変数のリストを `,` 区切りで列挙．例えば `"foo,bar,baz"` だと `local foo,bar,baz=...;` が冒頭に挿入される．
-	---@param ... any スクリプトに渡す引数．
-	---@return boolean code エラーなく終了した場合は true, エラーが起きた場合は false.
-	---@return any ... エラーなく終了した場合はスクリプトの戻り値．エラーが起きた場合，この戻り値はなし.
+	---@param source string # ソースコード．
+	---@param var_names string? # 追加のローカル変数のリストを `,` 区切りで列挙．例えば `"foo,bar,baz"` だと `local foo,bar,baz=...;` が冒頭に挿入される．
+	---@param ... any # スクリプトに渡す引数．
+	---@return boolean code # エラーなく終了した場合は true, エラーが起きた場合は false.
+	---@return any ... # エラーなく終了した場合はスクリプトの戻り値．エラーが起きた場合，この戻り値はなし.
 	function execute_user_script(source, var_names, ...)
 		if not source:find("%S") then return true end
 		local mod_src = source;
@@ -760,7 +760,7 @@ local execute_text_script do
 	local subst_callback = nil;
 
 	---ユーザー入力のテキスト内の `<?---?>` 形式のスクリプトを実行して，テキストを補間する．エラーが起きた場合は相応の書式でログに出力する．
-	---@param text string ユーザー入力のテキスト．`<?---?>` 形式の部分は，そのスクリプト実行で置き換えられる．エラーが起きた場合は空文字列で置き換える．
+	---@param text string # ユーザー入力のテキスト．`<?---?>` 形式の部分は，そのスクリプト実行で置き換えられる．エラーが起きた場合は空文字列で置き換える．
 	---@return string # 補間した結果のテキスト
 	function execute_text_script(text)
 		if not subst_callback then
@@ -808,22 +808,22 @@ end
 const function void_return() obj.load("text", "") end
 
 ---現在オブジェクト (または指定のバッファ) に対して，指定のアルファ値を乗算する．
----@param alpha number 乗算するアルファ値．
----@param target string? バッファ名 (`"tempbuffer"` など). 省略時は現在オブジェクト．
+---@param alpha number # 乗算するアルファ値．
+---@param target string? # バッファ名 (`"tempbuffer"` など). 省略時は現在オブジェクト．
 const function apply_alpha(alpha, target)
 	if alpha == 0 then obj.clearbuffer(target ?? "object");
 	elseif alpha ~= 1 then obj.pixelshader("const_alpha@透明度適用@Basic_S", target ?? "object", nil, { alpha }, "mask") end
 end
 
 ---現在オブジェクト (または指定のバッファ) に対して，四隅丸めを適用する．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param radii round_corners_radii_set 四隅の丸め半径を指定．
----@param shapes round_corners_shape_set 四隅の丸め形状を指定．
----@param line number ライン幅を指定．0 以上．
----@param alpha_inner number ライン内部のアルファ値．0.0 -- 1.0.
----@param fixed_aspect boolean サイズが小さい場合に合わせて半径を縮小するとき，縦横比を維持するかどうか．
----@param cache_name string? バッファ名 (`"tempbuffer"` など). 省略時は現在オブジェクト．
----@param width integer? バッファの幅を指定．`cache_name` 指定時は必須．
----@param height integer? バッファの高さを指定．`cache_name` 指定時は必須．
+---@param radii round_corners_radii_set # 四隅の丸め半径を指定．
+---@param shapes round_corners_shape_set # 四隅の丸め形状を指定．
+---@param line number # ライン幅を指定．0 以上．
+---@param alpha_inner number # ライン内部のアルファ値．0.0 -- 1.0.
+---@param fixed_aspect boolean # サイズが小さい場合に合わせて半径を縮小するとき，縦横比を維持するかどうか．
+---@param cache_name string? # バッファ名 (`"tempbuffer"` など). 省略時は現在オブジェクト．
+---@param width integer? # バッファの幅を指定．`cache_name` 指定時は必須．
+---@param height integer? # バッファの高さを指定．`cache_name` 指定時は必須．
 const function round_corners_buff(radii, shapes, line, alpha_inner, fixed_aspect, cache_name, width, height)
 	if not (cache_name and width and height) then
 		cache_name, width, height = "object", obj.w, obj.h;
@@ -878,12 +878,12 @@ end
 
 
 ---領域拡張やクリッピングを利用してサイズを変更する．4000 上限を配慮．
----@param add_L integer 左の拡大ピクセル数．正で領域拡張，負でクリッピング．
----@param add_R integer 右の拡大ピクセル数．正で領域拡張，負でクリッピング．
----@param add_T integer 上の拡大ピクセル数．正で領域拡張，負でクリッピング．
----@param add_B integer 下の拡大ピクセル数．正で領域拡張，負でクリッピング．
----@param move_center boolean? "中心の位置を変更" に相当．省略時は true.
----@param fill boolean? "塗りつぶし" に相当．省略時は false.
+---@param add_L integer # 左の拡大ピクセル数．正で領域拡張，負でクリッピング．
+---@param add_R integer # 右の拡大ピクセル数．正で領域拡張，負でクリッピング．
+---@param add_T integer # 上の拡大ピクセル数．正で領域拡張，負でクリッピング．
+---@param add_B integer # 下の拡大ピクセル数．正で領域拡張，負でクリッピング．
+---@param move_center boolean? # "中心の位置を変更" に相当．省略時は true.
+---@param fill boolean? # "塗りつぶし" に相当．省略時は false.
 const function add_canvas_size(add_L, add_R, add_T, add_B, move_center, fill)
 	if move_center == false then
 		obj.cx += (add_L - add_R) / 2; obj.cy += (add_T - add_B) / 2;
@@ -923,10 +923,10 @@ const function add_canvas_size(add_L, add_R, add_T, add_B, move_center, fill)
 end
 
 ---オブジェクトの回転中心を (`obj.getvalue("center")` なども加味して) 指定座標に設定する．オプションで `obj.ox` も操作してオブジェクトの位置を変更しないようにもできる．
----@param cx number 中心の X 座標．
----@param cy number 中心の Y 座標．
----@param cz number 中心の Z 座標．
----@param fix_pos boolean? オブジェクトの位置を固定するかどうかを指定．省略時は `false`.
+---@param cx number # 中心の X 座標．
+---@param cy number # 中心の Y 座標．
+---@param cz number # 中心の Z 座標．
+---@param fix_pos boolean? # オブジェクトの位置を固定するかどうかを指定．省略時は `false`.
 const function set_rotation_center(cx, cy, cz, fix_pos)
 	const cx0, cy0, cz0 = obj.getvalue("center");
 	cx -= cx0; cy -= cy0; cz -= cz0;
@@ -958,21 +958,21 @@ end
 ---- 現在オブジェクトには合成元 (外から取り入れた画像)，一時キャッシュの `dest_name` には合成先 (元画像) が格納されているものとする．
 ---- 以下のバッファの内容は変更される可能性がある: `"object"`, `"tempbuffer"`, `dest_name`.
 ---- 合成結果は `"object"` に格納される．
----@param dest_w integer 合成先 (元画像) のピクセル幅．
----@param dest_h integer 合成先 (元画像) のピクセル高さ．
----@param dest_name string 合成先 (元画像) を保存している一時キャッシュの名前 (`"cache:..."` の形式).
----@param move_x number X 移動量．
----@param move_y number Y 移動量．
----@param zoom_x number X 方向の拡大率．
----@param zoom_y number Y 方向の拡大率．
----@param rotate number 回転角度，ラジアン単位．
----@param intensity number 合成時のアルファ値 (強さ).
----@param fixed_size boolean 固定サイズかどうか．一部の合成手順等の条件では true 扱いで処理される．
----@param no_smooth boolean 合成時に補間処理をするかどうかを指定．
----@param mode_tile mode_tile 繰り返しモード．
----@param mode_composite mode_composite 合成手順．
----@param mode_blend string 合成モード (`"add"` など).
----@return number dcx, number dcy 領域拡張に伴う回転中心座標の移動量．
+---@param dest_w integer # 合成先 (元画像) のピクセル幅．
+---@param dest_h integer # 合成先 (元画像) のピクセル高さ．
+---@param dest_name string # 合成先 (元画像) を保存している一時キャッシュの名前 (`"cache:..."` の形式).
+---@param move_x number # X 移動量．
+---@param move_y number # Y 移動量．
+---@param zoom_x number # X 方向の拡大率．
+---@param zoom_y number # Y 方向の拡大率．
+---@param rotate number # 回転角度，ラジアン単位．
+---@param intensity number # 合成時のアルファ値 (強さ).
+---@param fixed_size boolean # 固定サイズかどうか．一部の合成手順等の条件では true 扱いで処理される．
+---@param no_smooth boolean # 合成時に補間処理をするかどうかを指定．
+---@param mode_tile mode_tile # 繰り返しモード．
+---@param mode_composite mode_composite # 合成手順．
+---@param mode_blend string # 合成モード (`"add"` など).
+---@return number dcx, number dcy # 領域拡張に伴う回転中心座標の移動量．
 const function composite_core(dest_w, dest_h, dest_name, move_x, move_y, zoom_x, zoom_y, rotate, intensity, fixed_size, no_smooth, mode_tile, mode_composite, mode_blend)
 	local src_w, src_h, dcx, dcy = obj.w, obj.h, 0, 0;
 
@@ -1175,7 +1175,7 @@ local composite_check_cxt, composite_make_cxt, composite_combine do
 	end
 
 	---登録情報のテーブルをもとに「合成」で 2 つのバッファを合成する．
-	---@param cxt composite_context 登録情報のテーブル．
+	---@param cxt composite_context # 登録情報のテーブル．
 	function composite_combine(cxt)
 		local w, h, obj_props, cache_name,
 			X, Y, zoom, rotate, alpha,
@@ -1233,7 +1233,7 @@ local push_context, pop_context do
 	end
 
 	---後続フィルタに伝達する情報のテーブルを `global` に登録する．`obj.effect()` 経由で後続フィルタからも参照できる．
-	---@param cxt table 登録情報のテーブル．
+	---@param cxt table # 登録情報のテーブル．
 	function push_context(cxt)
 		const g_key_stack = key_name_stack(obj.id);
 		const stack = get_obj_stack(obj.id, global[g_key_stack]);
@@ -1244,8 +1244,8 @@ local push_context, pop_context do
 	end
 
 	---登録した後続フィルタに伝達する情報のテーブルを `global` から抜き出す．
-	---@param effect_id integer? 抜き出す対象の `obj.effect_id`. 省略時は stack top のみを抜き出して，そのテーブルを返す．stack が空の場合は `nil` を返す．指定時はこの id とそれ以降を stack から抜き出して，指定 id のテーブルを返す．id が見つからない場合は `nil` を返す．
-	---@return table? cxt 登録情報のテーブル，または nil．
+	---@param effect_id integer? # 抜き出す対象の `obj.effect_id`. 省略時は stack top のみを抜き出して，そのテーブルを返す．stack が空の場合は `nil` を返す．指定時はこの id とそれ以降を stack から抜き出して，指定 id のテーブルを返す．id が見つからない場合は `nil` を返す．
+	---@return table? cxt # 登録情報のテーブル，または nil．
 	function pop_context(effect_id)
 		const g_key_stack = key_name_stack(obj.id);
 		const stack = get_obj_stack(obj.id, global[g_key_stack]);
@@ -1288,36 +1288,36 @@ local
 	_;
 
 ---四隅丸めの実体関数．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param radii round_corners_radii_set 四隅の丸め半径を指定．
----@param shapes round_corners_shape_set 四隅の丸め形状を指定．
----@param line number ライン幅を指定．0 以上．
----@param alpha_inner number ライン内部のアルファ値．0.0 -- 1.0.
----@param fixed_aspect boolean サイズが小さい場合に合わせて半径を縮小するとき，縦横比を維持するかどうか．
+---@param radii round_corners_radii_set # 四隅の丸め半径を指定．
+---@param shapes round_corners_shape_set # 四隅の丸め形状を指定．
+---@param line number # ライン幅を指定．0 以上．
+---@param alpha_inner number # ライン内部のアルファ値．0.0 -- 1.0.
+---@param fixed_aspect boolean # サイズが小さい場合に合わせて半径を縮小するとき，縦横比を維持するかどうか．
 function round_corners(radii, shapes, line, alpha_inner, fixed_aspect)
 	round_corners_buff(radii, shapes, line, alpha_inner, fixed_aspect, "object", obj.w, obj.h)
 end
 
 ---背景角丸矩形の実体関数．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param pad_L integer 左の余白サイズ，範囲指定なし．
----@param pad_R integer 右の余白サイズ，範囲指定なし．
----@param pad_T integer 上の余白サイズ，範囲指定なし．
----@param pad_B integer 下の余白サイズ，範囲指定なし．
----@param line number ライン幅を指定．0 以上．
----@param clip `0`|`1`|`2` クリッピング．0 -> なし，1 -> あり，2 -> ライン内．
----@param alpha_fore number 前景の不透明度，0.0 -- 1.0.
----@param color_line integer ライン部分の色．`image_line` が読めなかったときにも使われる．
----@param image_line string ライン部分の画像ファイルのパス．
----@param alpha_line number number ライン部分の不透明度，0.0 -- 1.0.
----@param pos_image_line_x integer ライン部分の画像の X 方向位置ずれ．範囲指定なし．
----@param pos_image_line_y integer ライン部分の画像の Y 方向位置ずれ．範囲指定なし．
----@param color_back integer ライン内側の色．`image_back` が読めなかったときにも使われる．
----@param image_back string ライン内側の画像ファイルのパス．
----@param alpha_back number ライン内側の不透明度，0.0 -- 1.0.
----@param pos_image_back_x integer ライン内側の画像の X 方向位置ずれ．範囲指定なし．
----@param pos_image_back_y integer ライン内側の画像の Y 方向位置ずれ．範囲指定なし．
----@param radii round_corners_radii_set 四隅の丸め半径を指定．
----@param shapes round_corners_shape_set 四隅の丸め形状を指定．
----@param fixed_aspect boolean サイズが小さい場合に合わせて半径を縮小するとき，縦横比を維持するかどうか．
+---@param pad_L integer # 左の余白サイズ，範囲指定なし．
+---@param pad_R integer # 右の余白サイズ，範囲指定なし．
+---@param pad_T integer # 上の余白サイズ，範囲指定なし．
+---@param pad_B integer # 下の余白サイズ，範囲指定なし．
+---@param line number # ライン幅を指定．0 以上．
+---@param clip `0`|`1`|`2` # クリッピング．0 -> なし，1 -> あり，2 -> ライン内．
+---@param alpha_fore number # 前景の不透明度，0.0 -- 1.0.
+---@param color_line integer # ライン部分の色．`image_line` が読めなかったときにも使われる．
+---@param image_line string # ライン部分の画像ファイルのパス．
+---@param alpha_line number # number ライン部分の不透明度，0.0 -- 1.0.
+---@param pos_image_line_x integer # ライン部分の画像の X 方向位置ずれ．範囲指定なし．
+---@param pos_image_line_y integer # ライン部分の画像の Y 方向位置ずれ．範囲指定なし．
+---@param color_back integer # ライン内側の色．`image_back` が読めなかったときにも使われる．
+---@param image_back string # ライン内側の画像ファイルのパス．
+---@param alpha_back number # ライン内側の不透明度，0.0 -- 1.0.
+---@param pos_image_back_x integer # ライン内側の画像の X 方向位置ずれ．範囲指定なし．
+---@param pos_image_back_y integer # ライン内側の画像の Y 方向位置ずれ．範囲指定なし．
+---@param radii round_corners_radii_set # 四隅の丸め半径を指定．
+---@param shapes round_corners_shape_set # 四隅の丸め形状を指定．
+---@param fixed_aspect boolean # サイズが小さい場合に合わせて半径を縮小するとき，縦横比を維持するかどうか．
 function back_round_rect(pad_L, pad_R, pad_T, pad_B, line, clip, alpha_fore,
 	color_line, image_line, alpha_line, pos_image_line_x, pos_image_line_y,
 	color_back, image_back, alpha_back, pos_image_back_x, pos_image_back_y,
@@ -1438,13 +1438,13 @@ function back_round_rect(pad_L, pad_R, pad_T, pad_B, line, clip, alpha_fore,
 end
 
 ---任意軸追加回転の実体関数．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param angle number 角度，nan, infty 以外．ラジアン単位．
----@param X number 回転軸X，0 ベクトル以外．
----@param Y number 回転軸Y，0 ベクトル以外．
----@param Z number 回転軸Z，0 ベクトル以外．
----@param draw boolean 描画する．
----@param group_control boolean グループ制御．
----@param is_axis_local boolean `X`, `Y`, `Z` による軸の座標が，オブジェクトの局所座標での指定かどうか (`not PI.fix_axis` に相当).
+---@param angle number # 角度，nan, infty 以外．ラジアン単位．
+---@param X number # 回転軸X，0 ベクトル以外．
+---@param Y number # 回転軸Y，0 ベクトル以外．
+---@param Z number # 回転軸Z，0 ベクトル以外．
+---@param draw boolean # 描画する．
+---@param group_control boolean # グループ制御．
+---@param is_axis_local boolean # `X`, `Y`, `Z` による軸の座標が，オブジェクトの局所座標での指定かどうか (`not PI.fix_axis` に相当).
 function rotate_any_axis(angle, X, Y, Z, draw, group_control, is_axis_local)
 	const sx0, sy0, sz0 = obj.getvalue("scale");
 	const rx0, ry0, rz0 = obj.getvalue("angle");
@@ -1631,16 +1631,16 @@ function rotate_any_axis(angle, X, Y, Z, draw, group_control, is_axis_local)
 end
 
 ---カットずらしの実体関数．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param X integer ずれX，範囲指定なし．
----@param Y integer ずれY，範囲指定なし．
----@param crack_x number 切り取り線上の 1 点の X 座標，nan, infty 以外．
----@param crack_y number 切り取り線上の 1 点の Y 座標，nan, infty 以外．
----@param crack_dx number 切り取り線の方向ベクトルの X 座標，正規化済み．
----@param crack_dy number 切り取り線の方向ベクトルの Y 座標，正規化済み．
----@param crop number 切り取り幅，nan, infty 以外．
----@param move_center boolean 中心の位置を変更．
----@param mode_padding cut_move_interpolate 余白処理．
----@param mode_overlap cut_move_interpolate 重複処理．
+---@param X integer # ずれX，範囲指定なし．
+---@param Y integer # ずれY，範囲指定なし．
+---@param crack_x number # 切り取り線上の 1 点の X 座標，nan, infty 以外．
+---@param crack_y number # 切り取り線上の 1 点の Y 座標，nan, infty 以外．
+---@param crack_dx number # 切り取り線の方向ベクトルの X 座標，正規化済み．
+---@param crack_dy number # 切り取り線の方向ベクトルの Y 座標，正規化済み．
+---@param crop number # 切り取り幅，nan, infty 以外．
+---@param move_center boolean # 中心の位置を変更．
+---@param mode_padding cut_move_interpolate # 余白処理．
+---@param mode_overlap cut_move_interpolate # 重複処理．
 function cut_move(X, Y, crack_x, crack_y, crack_dx, crack_dy, crop, move_center, mode_padding, mode_overlap)
 	local gap, c, mode = crop + (X * crack_dy - Y * crack_dx),
 		crack_x * crack_dy - crack_y * crack_dx, mode_padding;
@@ -1810,22 +1810,22 @@ do -- inner_loop
 	end
 
 	---画像中間ループの実体関数．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
-	---@param width integer 幅，0 以上．
-	---@param height integer 高さ，0 以上．
-	---@param margin_u integer 上余白，0 以上．
-	---@param margin_d integer 下余白，0 以上．
-	---@param margin_l integer 左余白，0 以上．
-	---@param margin_r integer 右余白，0 以上．
-	---@param offset_x number オフセットX，nan, infty 以外．
-	---@param offset_y number オフセットY，nan, infty 以外．
-	---@param align_x number 水平揃え，-1.0 -- 1.0.
-	---@param align_y number 垂直揃え，-1.0 -- 1.0.
-	---@param pivot_x number ループ水平揃え，-1.0 -- 1.0.
-	---@param pivot_y number ループ垂直揃え，-1.0 -- 1.0.
-	---@param unit_x inner_loop_size 幅指定．
-	---@param unit_y inner_loop_size 高さ指定．
-	---@param loop_x inner_loop_mode ループX．
-	---@param loop_y inner_loop_mode ループY．
+	---@param width integer # 幅，0 以上．
+	---@param height integer # 高さ，0 以上．
+	---@param margin_u integer # 上余白，0 以上．
+	---@param margin_d integer # 下余白，0 以上．
+	---@param margin_l integer # 左余白，0 以上．
+	---@param margin_r integer # 右余白，0 以上．
+	---@param offset_x number # オフセットX，nan, infty 以外．
+	---@param offset_y number # オフセットY，nan, infty 以外．
+	---@param align_x number # 水平揃え，-1.0 -- 1.0.
+	---@param align_y number # 垂直揃え，-1.0 -- 1.0.
+	---@param pivot_x number # ループ水平揃え，-1.0 -- 1.0.
+	---@param pivot_y number # ループ垂直揃え，-1.0 -- 1.0.
+	---@param unit_x inner_loop_size # 幅指定．
+	---@param unit_y inner_loop_size # 高さ指定．
+	---@param loop_x inner_loop_mode # ループX．
+	---@param loop_y inner_loop_mode # ループY．
 	function inner_loop(width, height,
 		margin_u, margin_d, margin_l, margin_r, offset_x, offset_y,
 		align_x, align_y, pivot_x, pivot_y,
@@ -1863,11 +1863,11 @@ do -- inner_loop
 end
 
 ---小数ぼかしの実体関数．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param span_x number 横方向のぼかし範囲，0 -- 1000.
----@param span_y number 縦方向のぼかし範囲，0 -- 1000.
----@param luma_weight number 光の強さ，0 -- 60.
----@param fixed_size boolean サイズ固定．
----@param distribution? blur_kernel ぼかしの分布関数．
+---@param span_x number # 横方向のぼかし範囲，0 -- 1000.
+---@param span_y number # 縦方向のぼかし範囲，0 -- 1000.
+---@param luma_weight number # 光の強さ，0 -- 60.
+---@param fixed_size boolean # サイズ固定．
+---@param distribution? blur_kernel # ぼかしの分布関数．
 function prec_blur(span_x, span_y, luma_weight, fixed_size, distribution)
 	-- cap by maximum size.
 	span_x = math_min(span_x, math_floor((image_max_w - obj.w) / 2));
@@ -1977,18 +1977,18 @@ function prec_blur(span_x, span_y, luma_weight, fixed_size, distribution)
 end
 
 ---四角縁取りの実体関数．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param size_x number 横方向のサイズ，nan, infty 以外．`size_y` と同符号または 0 の必要がある．
----@param size_y number 縦方向のサイズ，nan, infty 以外．`size_x` と同符号または 0 の必要がある．
----@param blur number ぼかし，0.0 -- 1.0.
----@param color_border integer 縁色．
----@param image_border string パターン画像のファイルパス．
----@param image_pos_x integer パターン画像の X 方向位置ずれ．範囲指定なし．
----@param image_pos_y integer パターン画像の Y 方向位置ずれ．範囲指定なし．
----@param image_zoom number パターン画像の拡大率，正の実数．
----@param image_rot number パターン画像の回転角度，ラジアン単位．
----@param image_no_smooth boolean パターン画像を補間するかどうか．
----@param alpha_border number 縁部分のアルファ値．0.0 -- 1.0.
----@param alpha_source number 元画像のアルファ値．0.0 -- 1.0.
+---@param size_x number # 横方向のサイズ，nan, infty 以外．`size_y` と同符号または 0 の必要がある．
+---@param size_y number # 縦方向のサイズ，nan, infty 以外．`size_x` と同符号または 0 の必要がある．
+---@param blur number # ぼかし，0.0 -- 1.0.
+---@param color_border integer # 縁色．
+---@param image_border string # パターン画像のファイルパス．
+---@param image_pos_x integer # パターン画像の X 方向位置ずれ．範囲指定なし．
+---@param image_pos_y integer # パターン画像の Y 方向位置ずれ．範囲指定なし．
+---@param image_zoom number # パターン画像の拡大率，正の実数．
+---@param image_rot number # パターン画像の回転角度，ラジアン単位．
+---@param image_no_smooth boolean # パターン画像を補間するかどうか．
+---@param alpha_border number # 縁部分のアルファ値．0.0 -- 1.0.
+---@param alpha_source number # 元画像のアルファ値．0.0 -- 1.0.
 function rect_border(size_x, size_y, blur, color_border, image_border,
 	image_pos_x, image_pos_y, image_zoom, image_rot, image_no_smooth,
 	alpha_border, alpha_source)
@@ -2093,15 +2093,15 @@ local
 	_;
 
 ---角丸矩形の実体関数．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param width integer 幅，0 以上．
----@param height integer 高さ，0 以上．
----@param line number ライン幅，0 以上．
----@param color_line integer 色．
----@param color_back integer 背景色．
----@param alpha_back number 背景のアルファ値，0.0 -- 1.0.
----@param radii round_corners_radii_set 四隅の丸め半径を指定．
----@param shapes round_corners_shape_set 四隅の丸め形状を指定．
----@param fixed_aspect boolean サイズが小さい場合に合わせて半径を縮小するとき，縦横比を維持するかどうか．
+---@param width integer # 幅，0 以上．
+---@param height integer # 高さ，0 以上．
+---@param line number # ライン幅，0 以上．
+---@param color_line integer # 色．
+---@param color_back integer # 背景色．
+---@param alpha_back number # 背景のアルファ値，0.0 -- 1.0.
+---@param radii round_corners_radii_set # 四隅の丸め半径を指定．
+---@param shapes round_corners_shape_set # 四隅の丸め形状を指定．
+---@param fixed_aspect boolean # サイズが小さい場合に合わせて半径を縮小するとき，縦横比を維持するかどうか．
 function round_rect(width, height, line, color_line, color_back, alpha_back, radii, shapes, fixed_aspect)
 	-- the case of nothing.
 	if width <= 0 or height <= 0 then return void_return() end
@@ -2147,13 +2147,13 @@ function round_rect(width, height, line, color_line, color_back, alpha_back, rad
 end
 
 ---スーパー楕円の実体関数．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param width integer 幅，0 以上．
----@param height integer 高さ，0 以上．
----@param line number ライン幅，0 以上．
----@param color_line integer 色．
----@param color_back integer 背景色．
----@param alpha_back number 背景のアルファ値，0.0 -- 1.0.
----@param e number スーパー楕円の指数を指定．0 以上，無限大を含む．
+---@param width integer # 幅，0 以上．
+---@param height integer # 高さ，0 以上．
+---@param line number # ライン幅，0 以上．
+---@param color_line integer # 色．
+---@param color_back integer # 背景色．
+---@param alpha_back number # 背景のアルファ値，0.0 -- 1.0.
+---@param e number # スーパー楕円の指数を指定．0 以上，無限大を含む．
 function superellipse(width, height, line, color_line, color_back, alpha_back, e)
 	-- make rectangle.
 	obj.clearbuffer("object", width, height);
@@ -2218,8 +2218,8 @@ local
 	_;
 
 ---全体で時間制御をするスクリプトでの共通形式．
----@return integer section 区間の位置．0, 1, ... n - 1 (n は区間の個数).
----@return number time 区間内で正規化した時間．0.0 -- 1.0.
+---@return integer section # 区間の位置．0, 1, ... n - 1 (n は区間の個数).
+---@return number time # 区間内で正規化した時間．0.0 -- 1.0.
 function track_curve_entire()
 	local n, i, t = obj.getpoint("num"), math_modf(obj.getpoint("timecontrol", "index"));
 	if i >= n - 1 then i, t = n - 2, 1;
@@ -2228,8 +2228,8 @@ function track_curve_entire()
 end
 
 ---区間ごとに時間制御をするスクリプトでの共通形式．
----@return integer section 区間の位置．0, 1, ... n - 1 (n は区間の個数).
----@return number time 区間内で正規化した時間．0.0 -- 1.0.
+---@return integer section # 区間の位置．0, 1, ... n - 1 (n は区間の個数).
+---@return number time # 区間内で正規化した時間．0.0 -- 1.0.
 function track_curve_section()
 	local n, i, t = obj.getpoint("num"), math_modf(obj.getpoint("index"));
 	if i >= n - 1 then i, t = n - 2, 1 end
@@ -2238,9 +2238,9 @@ function track_curve_section()
 end
 
 ---回転系の共通形式．関連トラックを考慮して 3 次元回転を線形補間する．
----@param i number 区間のインデックス．
----@param t number 正規化された時間．
----@param cycle number 「1周角度」の値．
+---@param i number # 区間のインデックス．
+---@param t number # 正規化された時間．
+---@param cycle number # 「1周角度」の値．
 ---@return number # トラックバーの計算値．
 function track_linear_rotation(i, t, cycle)
 	const k, l = obj.getpoint("link");
@@ -2265,13 +2265,13 @@ function track_linear_rotation(i, t, cycle)
 end
 
 ---トラックバーの周期系スクリプトの計算補助．周回数の計算と，周期の特定位置に対応する時間を逆計算する．「BPMグリッド」系統以外に対応．
----@param sample_pos number? 周期の特定位置を指定．通常は 0.0 -- 1.0 で，周期の始点・終点に対応，対応する時間位置を逆計算する．`nil` で省略可能．
----@param U_num number 周期を秒単位で表したときの分子．
----@param U_den number 周期を秒単位で表したときの分母．
----@param ofs_cyc number 周期ずれの値．通常は 0.0 -- 1.0. 増加すると周回点の到達が早くなる．
----@param from_tail boolean 終点を基準にするかどうか．
----@return number cycles 計算した周回数．
----@return number time `sample_pos` に対応した周期位置の時間，トラックバー始点基準で秒単位．`sample_pos` 省略時は -1.
+---@param sample_pos number? # 周期の特定位置を指定．通常は 0.0 -- 1.0 で，周期の始点・終点に対応，対応する時間位置を逆計算する．`nil` で省略可能．
+---@param U_num number # 周期を秒単位で表したときの分子．
+---@param U_den number # 周期を秒単位で表したときの分母．
+---@param ofs_cyc number # 周期ずれの値．通常は 0.0 -- 1.0. 増加すると周回点の到達が早くなる．
+---@param from_tail boolean # 終点を基準にするかどうか．
+---@return number cycles # 計算した周回数．
+---@return number time # `sample_pos` に対応した周期位置の時間，トラックバー始点基準で秒単位．`sample_pos` 省略時は -1.
 function track_period_unit(sample_pos, U_num, U_den, ofs_cyc, from_tail)
 	const fr = obj.getpoint("framerate");
 	const F = from_tail ? fr * obj.getpoint("time", obj.getpoint("num") - 1) + 1 : 0;
@@ -2287,15 +2287,15 @@ function track_period_unit(sample_pos, U_num, U_den, ofs_cyc, from_tail)
 end
 
 ---トラックバーの周期系スクリプトで，「BPMグリッド」での計算補助．周回数の計算と，周期の特定位置に対応する時間を逆計算する．
----@param sample_pos number? 周期の特定位置を指定．通常は 0.0 -- 1.0 で，周期の始点・終点に対応，対応する時間位置を逆計算する．`nil` で省略可能．
----@param U_num number 周期を秒単位で表したときの分子．
----@param U_den number 周期を秒単位で表したときの分母．
----@param by_meas boolean (拍数線ではなく) 小節線を1単位とするかどうか．
+---@param sample_pos number? # 周期の特定位置を指定．通常は 0.0 -- 1.0 で，周期の始点・終点に対応，対応する時間位置を逆計算する．`nil` で省略可能．
+---@param U_num number # 周期を秒単位で表したときの分子．
+---@param U_den number # 周期を秒単位で表したときの分母．
+---@param by_meas boolean # (拍数線ではなく) 小節線を1単位とするかどうか．
 ---@param auto_adjust boolean
----@param ofs_cyc number 周期ずれの値．通常は 0.0 -- 1.0. 増加すると周回点の到達が早くなる．
----@param from_tail boolean 終点を基準にするかどうか．
----@return number cycles 計算した周回数．
----@return number time `sample_pos` に対応した周期位置の時間，トラックバー始点基準で秒単位．`sample_pos` 省略時は -1.
+---@param ofs_cyc number # 周期ずれの値．通常は 0.0 -- 1.0. 増加すると周回点の到達が早くなる．
+---@param from_tail boolean # 終点を基準にするかどうか．
+---@return number cycles # 計算した周回数．
+---@return number time # `sample_pos` に対応した周期位置の時間，トラックバー始点基準で秒単位．`sample_pos` 省略時は -1.
 function track_period_unit_bpmgrid(sample_pos, U_num, U_den, by_meas, auto_adjust, ofs_cyc, from_tail)
 	local T0, T do
 		const F0, F1, fr = obj.getpoint("frame_s"), obj.getpoint("frame_e"), obj.getpoint("framerate");
@@ -2397,15 +2397,15 @@ do
 	end
 
 	---コマ落ち時間制御の実体．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
-	---@param unit 0|1|2|3|4|5|6 「周期の単位」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．指定は: `--param:周期の単位/select/秒=0/フレーム=1/Hz=2/回数=3/BPM=4/BPMグリッド(拍数線)=5/BPMグリッド(小節線)=6,0`.
-	---@param n number 「周期」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
-	---@param N number 「周期(倍率)」のパラメタ．`obj.getpoint("param")` の第 3 戻り値．
-	---@param D number 「周期(分母)」のパラメタ．`obj.getpoint("param")` の第 4 戻り値．
-	---@param d number 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 5 戻り値．
-	---@param origin 0|1|2|3 「周期の起点」のパラメタ．`obj.getpoint("param")` の第 6 戻り値．指定は: `--param:周期の起点/select/始点=0/終点=1/始点近くのグリッド(BPMグリッド)=2/終点近くのグリッド(BPMグリッド)=3,0`.
-	---@param mode 0|1|2|3 「モード」の値．`obj.getpoint("param")` の第 7 戻り値．指定は: `--param:モード/select/区間ごとに時間制御=0/全体で時間制御=1/区間ごとに時間制御(回転)=2/全体で時間制御(回転)=3,0`.
-	---@param cycle number 「1周角度」の値．`obj.getpoint("param")` の第 8 戻り値．
-	---@param sample_pos number 「サンプル位置%」の値．`obj.getpoint("param")` の第 9 戻り値．
+	---@param unit 0|1|2|3|4|5|6 # 「周期の単位」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．指定は: `--param:周期の単位/select/秒=0/フレーム=1/Hz=2/回数=3/BPM=4/BPMグリッド(拍数線)=5/BPMグリッド(小節線)=6,0`.
+	---@param n number # 「周期」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
+	---@param N number # 「周期(倍率)」のパラメタ．`obj.getpoint("param")` の第 3 戻り値．
+	---@param D number # 「周期(分母)」のパラメタ．`obj.getpoint("param")` の第 4 戻り値．
+	---@param d number # 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 5 戻り値．
+	---@param origin 0|1|2|3 # 「周期の起点」のパラメタ．`obj.getpoint("param")` の第 6 戻り値．指定は: `--param:周期の起点/select/始点=0/終点=1/始点近くのグリッド(BPMグリッド)=2/終点近くのグリッド(BPMグリッド)=3,0`.
+	---@param mode 0|1|2|3 # 「モード」の値．`obj.getpoint("param")` の第 7 戻り値．指定は: `--param:モード/select/区間ごとに時間制御=0/全体で時間制御=1/区間ごとに時間制御(回転)=2/全体で時間制御(回転)=3,0`.
+	---@param cycle number # 「1周角度」の値．`obj.getpoint("param")` の第 8 戻り値．
+	---@param sample_pos number # 「サンプル位置%」の値．`obj.getpoint("param")` の第 9 戻り値．
 	---@return number # トラックバーの計算値．
 	function track_curve_discrete(unit, n, N, D, d, origin, mode, cycle, sample_pos)
 		const _, t = track_period_select2(unit, n, N, D, d, origin, sample_pos);
@@ -2430,17 +2430,17 @@ do
 end
 
 ---トラックバーの周期系スクリプトで，単位をリスト選択で設定している場合の周期を計算する．
----@param unit 0|1|2|3|4|5|6 「周期の単位」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．指定は: `--param:周期の単位/select/秒=0/フレーム=1/Hz=2/回数=3/BPM=4/BPMグリッド(拍数線)=5/BPMグリッド(小節線)=6,0`.
----@param n number 「周期」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
----@param N number 「周期(倍率)」のパラメタ．`obj.getpoint("param")` の第 3 戻り値．
----@param D number 「周期(分母)」のパラメタ．`obj.getpoint("param")` の第 4 戻り値．
----@param d number 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 5 戻り値．
----@param origin 0|1|2|3 「周期の起点」のパラメタ．`obj.getpoint("param")` の第 6 戻り値．指定は: `--param:周期の起点/select/始点=0/終点=1/始点近くのグリッド(BPMグリッド)=2/終点近くのグリッド(BPMグリッド)=3,0`.
----@param sample_pos number? 「サンプル位置%」の値．`obj.getpoint("param")` の第 7 戻り値．`nil` 指定も可能．
----@param ... any `obj.getpoint("param")` の第 8 以降の戻り値．この関数の戻り値として追加される．
+---@param unit 0|1|2|3|4|5|6 # 「周期の単位」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．指定は: `--param:周期の単位/select/秒=0/フレーム=1/Hz=2/回数=3/BPM=4/BPMグリッド(拍数線)=5/BPMグリッド(小節線)=6,0`.
+---@param n number # 「周期」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
+---@param N number # 「周期(倍率)」のパラメタ．`obj.getpoint("param")` の第 3 戻り値．
+---@param D number # 「周期(分母)」のパラメタ．`obj.getpoint("param")` の第 4 戻り値．
+---@param d number # 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 5 戻り値．
+---@param origin 0|1|2|3 # 「周期の起点」のパラメタ．`obj.getpoint("param")` の第 6 戻り値．指定は: `--param:周期の起点/select/始点=0/終点=1/始点近くのグリッド(BPMグリッド)=2/終点近くのグリッド(BPMグリッド)=3,0`.
+---@param sample_pos number? # 「サンプル位置%」の値．`obj.getpoint("param")` の第 7 戻り値．`nil` 指定も可能．
+---@param ... any # `obj.getpoint("param")` の第 8 以降の戻り値．この関数の戻り値として追加される．
 ---@return number cycle # 周期回数 (小数点以下の数値も含む).
 ---@return number time # 周期内の `sample_pos / 100` に対応する時間．`sample_pos` が `nil` の場合は `-1`.
----@return any ... `obj.getpoint("param")` の第 8 以降の戻り値．
+---@return any ... # `obj.getpoint("param")` の第 8 以降の戻り値．
 function track_period_select2(unit, n, N, D, d, origin, sample_pos, ...)
 	n, D = math_abs(n * N), math_abs(D);
 	const T = obj.getpoint("time", obj.getpoint("num") - 1) + 1 / obj.getpoint("framerate");
@@ -2467,15 +2467,15 @@ function track_period_select2(unit, n, N, D, d, origin, sample_pos, ...)
 end
 
 ---トラックバーの周期系スクリプトで，単位をリスト選択で設定している場合の周期を計算する．`track.period.select2()` で引数 `sample_pos` と戻り値 `time` を省略した互換版．
----@param unit 0|1|2|3|4|5|6 「周期の単位」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．指定は: `--param:周期の単位/select/秒=0/フレーム=1/Hz=2/回数=3/BPM=4/BPMグリッド(拍数線)=5/BPMグリッド(小節線)=6,0`.
----@param n number 「周期」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
----@param N number 「周期(倍率)」のパラメタ．`obj.getpoint("param")` の第 3 戻り値．
----@param D number 「周期(分母)」のパラメタ．`obj.getpoint("param")` の第 4 戻り値．
----@param d number 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 5 戻り値．
----@param origin 0|1|2|3 「周期の起点」のパラメタ．`obj.getpoint("param")` の第 6 戻り値．指定は: `--param:周期の起点/select/始点=0/終点=1/始点近くのグリッド(BPMグリッド)=2/終点近くのグリッド(BPMグリッド)=3,0`.
----@param ... any `obj.getpoint("param")` の第 7 以降の戻り値．この関数の戻り値として追加される．
+---@param unit 0|1|2|3|4|5|6 # 「周期の単位」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．指定は: `--param:周期の単位/select/秒=0/フレーム=1/Hz=2/回数=3/BPM=4/BPMグリッド(拍数線)=5/BPMグリッド(小節線)=6,0`.
+---@param n number # 「周期」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
+---@param N number # 「周期(倍率)」のパラメタ．`obj.getpoint("param")` の第 3 戻り値．
+---@param D number # 「周期(分母)」のパラメタ．`obj.getpoint("param")` の第 4 戻り値．
+---@param d number # 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 5 戻り値．
+---@param origin 0|1|2|3 # 「周期の起点」のパラメタ．`obj.getpoint("param")` の第 6 戻り値．指定は: `--param:周期の起点/select/始点=0/終点=1/始点近くのグリッド(BPMグリッド)=2/終点近くのグリッド(BPMグリッド)=3,0`.
+---@param ... any # `obj.getpoint("param")` の第 7 以降の戻り値．この関数の戻り値として追加される．
 ---@return number # 周期回数 (小数点以下の数値も含む).
----@return any ... `obj.getpoint("param")` の第 7 以降の戻り値．
+---@return any ... # `obj.getpoint("param")` の第 7 以降の戻り値．
 function track_period_select(unit, n, N, D, d, origin, ...)
 	const c, _ = track_period_select2(unit, n, N, D, d, origin, nil);
 	return c, ...;
@@ -2484,11 +2484,11 @@ end
 --#region deprecated
 
 ---トラックバーの周期系スクリプトで，秒単位で設定した周期を計算する．
----@param T number 「周期(秒)」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．
----@param d number 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
----@param ... any `obj.getpoint("param")` の第 3 以降の戻り値．この関数の戻り値として追加される．
+---@param T number # 「周期(秒)」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．
+---@param d number # 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
+---@param ... any # `obj.getpoint("param")` の第 3 以降の戻り値．この関数の戻り値として追加される．
 ---@return number # 周期回数 (小数点以下の数値も含む).
----@return any ... `obj.getpoint("param")` の第 3 以降の戻り値．
+---@return any ... # `obj.getpoint("param")` の第 3 以降の戻り値．
 ---@deprecated `track.period.unit` のラッパー．
 function track_period_sec(T, d, ...)
 	local from_tail = false;
@@ -2496,11 +2496,11 @@ function track_period_sec(T, d, ...)
 	return (track_period_unit(nil, T, 1, d / 100, from_tail)), ...;
 end
 ---トラックバーの周期系スクリプトで，フレーム単位で設定した周期を計算する．
----@param F number 「周期(フレーム)」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．
----@param d number 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
----@param ... any `obj.getpoint("param")` の第 3 以降の戻り値．この関数の戻り値として追加される．
+---@param F number # 「周期(フレーム)」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．
+---@param d number # 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
+---@param ... any # `obj.getpoint("param")` の第 3 以降の戻り値．この関数の戻り値として追加される．
 ---@return number # 周期回数 (小数点以下の数値も含む).
----@return any ... `obj.getpoint("param")` の第 3 以降の戻り値．
+---@return any ... # `obj.getpoint("param")` の第 3 以降の戻り値．
 ---@deprecated `track.period.unit` のラッパー．
 function track_period_frame(F, d, ...)
 	local from_tail = false;
@@ -2508,11 +2508,11 @@ function track_period_frame(F, d, ...)
 	return (track_period_unit(nil, F, obj.getpoint("framerate"), d / 100, from_tail)), ...;
 end
 ---トラックバーの周期系スクリプトで，Hz 単位で設定した周期を計算する．
----@param N number 「周期(Hz)」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．
----@param d number 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
----@param ... any `obj.getpoint("param")` の第 3 以降の戻り値．この関数の戻り値として追加される．
+---@param N number # 「周期(Hz)」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．
+---@param d number # 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
+---@param ... any # `obj.getpoint("param")` の第 3 以降の戻り値．この関数の戻り値として追加される．
 ---@return number # 周期回数 (小数点以下の数値も含む).
----@return any ... `obj.getpoint("param")` の第 3 以降の戻り値．
+---@return any ... # `obj.getpoint("param")` の第 3 以降の戻り値．
 ---@deprecated `track.period.unit` のラッパー．
 function track_period_hertz(N, d, ...)
 	local from_tail = false;
@@ -2520,11 +2520,11 @@ function track_period_hertz(N, d, ...)
 	return (track_period_unit(nil, 1, N, d / 100, from_tail)), ...;
 end
 ---トラックバーの周期系スクリプトで，BPM 単位で設定した周期を計算する．
----@param N number 「周期(BPM)」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．
----@param d number 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
----@param ... any `obj.getpoint("param")` の第 3 以降の戻り値．この関数の戻り値として追加される．
+---@param N number # 「周期(BPM)」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．
+---@param d number # 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
+---@param ... any # `obj.getpoint("param")` の第 3 以降の戻り値．この関数の戻り値として追加される．
 ---@return number # 周期回数 (小数点以下の数値も含む).
----@return any ... `obj.getpoint("param")` の第 3 以降の戻り値．
+---@return any ... # `obj.getpoint("param")` の第 3 以降の戻り値．
 ---@deprecated `track.period.unit` のラッパー．
 function track_period_bpm(N, d, ...)
 	local from_tail = false;
@@ -2532,11 +2532,11 @@ function track_period_bpm(N, d, ...)
 	return (track_period_unit(nil, 60, N, d / 100, from_tail)), ...;
 end
 ---トラックバーの周期系スクリプトで，回数単位で設定した周期を計算する．
----@param N number 「周期(回数)」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．
----@param d number 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
----@param ... any `obj.getpoint("param")` の第 3 以降の戻り値．この関数の戻り値として追加される．
+---@param N number # 「周期(回数)」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．
+---@param d number # 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
+---@param ... any # `obj.getpoint("param")` の第 3 以降の戻り値．この関数の戻り値として追加される．
 ---@return number # 周期回数 (小数点以下の数値も含む).
----@return any ... `obj.getpoint("param")` の第 3 以降の戻り値．
+---@return any ... # `obj.getpoint("param")` の第 3 以降の戻り値．
 ---@deprecated `track.period.unit` のラッパー．
 function track_period_count(N, d, ...)
 	local from_tail = false;
@@ -2544,13 +2544,13 @@ function track_period_count(N, d, ...)
 	return (track_period_unit(nil, obj.getpoint("time", obj.getpoint("num") - 1) + 1 / obj.getpoint("framerate"), N, d / 100, from_tail)), ...;
 end
 ---トラックバーの周期系スクリプトで，BPMグリッドに準じた周期を計算する．
----@param p number 「周期(音符数)」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．
----@param n number 「基準のN分音符(0:小節)」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
----@param N number 「グリッド1拍のN分音符」のパラメタ．`obj.getpoint("param")` の第 3 戻り値．
----@param d number 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 4 戻り値．
----@param ... any `obj.getpoint("param")` の第 5 以降の戻り値．この関数の戻り値として追加される．
+---@param p number # 「周期(音符数)」のパラメタ．`obj.getpoint("param")` の第 1 戻り値．
+---@param n number # 「基準のN分音符(0:小節)」のパラメタ．`obj.getpoint("param")` の第 2 戻り値．
+---@param N number # 「グリッド1拍のN分音符」のパラメタ．`obj.getpoint("param")` の第 3 戻り値．
+---@param d number # 「周期ずれ%」のパラメタ．`obj.getpoint("param")` の第 4 戻り値．
+---@param ... any # `obj.getpoint("param")` の第 5 以降の戻り値．この関数の戻り値として追加される．
 ---@return number # 周期回数 (小数点以下の数値も含む).
----@return any ... `obj.getpoint("param")` の第 5 以降の戻り値．
+---@return any ... # `obj.getpoint("param")` の第 5 以降の戻り値．
 ---@deprecated `track.period.unit_bpmgrid` のラッパー．
 function track_period_bpmgrid(p, n, N, d, ...)
 	local from_tail, by_meas = false, false;
@@ -2562,25 +2562,25 @@ end
 --#endregion deprecated
 
 ---基本緩急 (正弦波など) の共通形式．
----@return number time, number value1, number value2 正規化した時間, `time` が 0 のときの値, `time` が 1 のときの値．これらを元に ease-in として計算する．
+---@return number time, number value1, number value2 # 正規化した時間, `time` が 0 のときの値, `time` が 1 のときの値．これらを元に ease-in として計算する．
 function track_ease_inout_core()
 	const i, t = math_modf(obj.getpoint("index"));
 	return reduce_inout_ease(t, obj.getpoint(i), obj.getpoint(i + 1), obj.getpoint("accelerate"), obj.getpoint("decelerate"));
 end
 
 ---コマ落ち反復の実体．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param c number 周期回数 (小数点以下の数値も含む).
----@param R number 「デューティ比%」の値．
+---@param c number # 周期回数 (小数点以下の数値も含む).
+---@param R number # 「デューティ比%」の値．
 ---@return number # トラックバーの計算値．
 function track_discrete_repeat(c, R)
 	return obj.getpoint((c % 1) < math_min(math_max(R / 100, 0), 1) ? 0 : 1);
 end
 
 ---時間制御コマ落ち反復の実体．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param c number 周期回数 (小数点以下の数値も含む).
----@param t number `c` に対応した時間 (秒).
----@param center number 「中心位置%」の値．
----@param R number 「デューティ比%」の値．
+---@param c number # 周期回数 (小数点以下の数値も含む).
+---@param t number # `c` に対応した時間 (秒).
+---@param center number # 「中心位置%」の値．
+---@param R number # 「デューティ比%」の値．
 ---@return number # トラックバーの計算値．
 function track_curve_discrete_repeat(c, t, center, R)
 	const u = obj.getpoint("timecontrol", "value", t);
@@ -2592,8 +2592,8 @@ function track_curve_discrete_repeat(c, t, center, R)
 end
 
 ---コマ落ちランダムの実体．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param c number 周期回数 (小数点以下の数値も含む).
----@param seed number 「乱数シード」の値．
+---@param c number # 周期回数 (小数点以下の数値も含む).
+---@param seed number # 「乱数シード」の値．
 ---@return number # トラックバーの計算値．
 function track_discrete_random(c, seed)
 	const v0, v1 = obj.getpoint(0), obj.getpoint(1);
@@ -2605,10 +2605,10 @@ function track_discrete_random(c, seed)
 end
 
 ---時間制御コマ落ちランダムの実体．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param c number 周期回数 (小数点以下の数値も含む).
----@param t number `c` に対応した時間 (秒).
----@param center number 「中心位置%」の値．
----@param seed number 「乱数シード」の値．
+---@param c number # 周期回数 (小数点以下の数値も含む).
+---@param t number # `c` に対応した時間 (秒).
+---@param center number # 「中心位置%」の値．
+---@param seed number # 「乱数シード」の値．
 ---@return number # トラックバーの計算値．
 function track_curve_discrete_random(c, t, center, seed)
 	const u = obj.getpoint("timecontrol", "value", t);
@@ -2624,8 +2624,8 @@ function track_curve_discrete_random(c, t, center, seed)
 end
 
 ---時間制御繰り返しの実体．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param c number 周期回数 (小数点以下の数値も含む).
----@param mode 0|1|2|nil 「モード」の値．指定は: `--param:モード/select/通常=0/往復=1/反転往復=2,0`. 省略時は `0` 扱い．
+---@param c number # 周期回数 (小数点以下の数値も含む).
+---@param mode 0|1|2|nil # 「モード」の値．指定は: `--param:モード/select/通常=0/往復=1/反転往復=2,0`. 省略時は `0` 扱い．
 ---@return number # トラックバーの計算値．
 function track_curve_repeat(c, mode)
 	local v0, v1 = obj.getpoint(0), obj.getpoint(1);
@@ -2643,16 +2643,16 @@ function track_curve_repeat(c, mode)
 end
 
 ---時間制御繰り返し往復の実体．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param c number 周期回数 (小数点以下の数値も含む).
+---@param c number # 周期回数 (小数点以下の数値も含む).
 ---@return number # トラックバーの計算値．
 ---@deprecated `track_curve_repeat` のラッパー．
 function track_curve_backforth(c) return track_curve_repeat(c, 1) end
 
 ---対数補間の実体．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param t number 正規化された時間．0.0 -- 1.0.
----@param value1 number `t` が 0.0 のときの値．
----@param value2 number `t` が 1.0 のときの値．
----@param origin number 「原点」の値．
+---@param t number # 正規化された時間．0.0 -- 1.0.
+---@param value1 number # `t` が 0.0 のときの値．
+---@param value2 number # `t` が 1.0 のときの値．
+---@param origin number # 「原点」の値．
 ---@return number # トラックバーの計算値．
 function track_logarithmic(t, value1, value2, origin)
 	value1, value2 = value1 - origin, value2 - origin;
@@ -2664,10 +2664,10 @@ function track_logarithmic(t, value1, value2, origin)
 end
 
 ---逆数補間の実体．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param t number 正規化された時間．0.0 -- 1.0.
----@param value1 number `t` が 0.0 のときの値．
----@param value2 number `t` が 1.0 のときの値．
----@param origin number 「原点」の値．
+---@param t number # 正規化された時間．0.0 -- 1.0.
+---@param value1 number # `t` が 0.0 のときの値．
+---@param value2 number # `t` が 1.0 のときの値．
+---@param origin number # 「原点」の値．
 ---@return number # トラックバーの計算値．
 function track_harmonic(t, value1, value2, origin)
 	value1, value2 = value1 - origin, value2 - origin;
@@ -2679,11 +2679,11 @@ function track_harmonic(t, value1, value2, origin)
 end
 
 ---バウンスの実体．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param t number 正規化された時間．0.0 -- 1.0.
----@param value1 number `t` が 0.0 のときの値．
----@param value2 number `t` が 1.0 のときの値．
----@param e number 「反発係数」の値．
----@param k number 「回数」の値．
+---@param t number # 正規化された時間．0.0 -- 1.0.
+---@param value1 number # `t` が 0.0 のときの値．
+---@param value2 number # `t` が 1.0 のときの値．
+---@param e number # 「反発係数」の値．
+---@param k number # 「回数」の値．
 ---@return number # トラックバーの計算値．
 function track_bounce(t, value1, value2, e, k)
 	e = math_min(math_max(e, 0), 0.999);
@@ -2701,10 +2701,10 @@ function track_bounce(t, value1, value2, e, k)
 end
 
 ---バックの実体．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param t number 正規化された時間．0.0 -- 1.0.
----@param value1 number `t` が 0.0 のときの値．
----@param value2 number `t` が 1.0 のときの値．
----@param momentum number 「勢い」の値．
+---@param t number # 正規化された時間．0.0 -- 1.0.
+---@param value1 number # `t` が 0.0 のときの値．
+---@param value2 number # `t` が 1.0 のときの値．
+---@param momentum number # 「勢い」の値．
 ---@return number # トラックバーの計算値．
 function track_back(t, value1, value2, momentum)
 	momentum = math_max(momentum, 0);
@@ -2713,11 +2713,11 @@ function track_back(t, value1, value2, momentum)
 end
 
 ---バネ振動の実体．値の型や範囲チェックは行われないので，事前に指定範囲内の保証をしておくこと．
----@param t number 正規化された時間．0.0 -- 1.0.
----@param value1 number `t` が 0.0 のときの値．
----@param value2 number `t` が 1.0 のときの値．
----@param oscillation number 「振動回数」の値．
----@param decay number 「減衰率」の値．
+---@param t number # 正規化された時間．0.0 -- 1.0.
+---@param value1 number # `t` が 0.0 のときの値．
+---@param value2 number # `t` が 1.0 のときの値．
+---@param oscillation number # 「振動回数」の値．
+---@param decay number # 「減衰率」の値．
 ---@return number # トラックバーの計算値．
 function track_elastic(t, value1, value2, oscillation, decay)
 	oscillation = math_max(oscillation, 0);
