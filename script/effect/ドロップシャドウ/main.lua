@@ -20,6 +20,9 @@ local blur = 10
 ---$color:影色
 local color = 0x000000
 
+---$track:影色強さ, min = 0, max = 100, step = 0.01
+local col_alpha = 100
+
 --group:描画設定
 ---$checksection:影を別オブジェクトで描画
 local draw = false
@@ -63,6 +66,7 @@ local img_Y = 0
 ---     :  alpha: number?,
 ---     :  blur: number?,
 ---     :  color: number?,
+---     :  col_alpha: number?,
 ---     :  draw: boolean|number|nil,
 ---     :  blend: string?,
 ---     :  file_image: string?,
@@ -94,6 +98,7 @@ Y = tonumber(PI.Y) ?? Y;
 alpha = tonumber(PI.alpha) ?? alpha;
 blur = tonumber(PI.blur) ?? blur;
 color = tonumber(PI.color) ?? color;
+col_alpha = tonumber(PI.col_alpha) ?? col_alpha;
 draw = basic_s.PI.as_bool(PI.draw, draw);
 const blend_name, blend_force = basic_s.PI.blend_mode_frame(PI.blend, blend);
 file_image = type(PI.file_image) == "string" ? PI.file_image : file_image;
@@ -104,6 +109,7 @@ img_Y = tonumber(PI.img_Y) ?? img_Y;
 alpha = math.max(alpha / 100, 0);
 blur = math.max(blur, 0);
 color = math.floor(0.5 + color) & 0xffffff;
+col_alpha = math.min(math.max(col_alpha / 100, 0), 1);
 img_X = math.floor(0.5 + img_X);
 img_Y = math.floor(0.5 + img_Y);
 local has_image = #file_image >= 4;
@@ -125,7 +131,7 @@ if has_image then
 		obj.pixelshader("recol_img", cache_blur, { cache_blur, "object" }, {
 			math.floor((w - obj.w) / 2) + img_X + X, math.floor((h - obj.h) / 2) + img_Y + Y;
 			obj.w, obj.h;
-			alpha, 0;
+			alpha, 0; col_alpha;
 		});
 	else has_image = false end
 
@@ -134,7 +140,10 @@ if has_image then
 end
 if not has_image then
 	const r, g, b, a = basic_s.rgba_color_opt(color);
-	obj.pixelshader("recol_one", "object", "object", { r, g, b, a; alpha, 0; });
+	obj.pixelshader("recol_one", "object", "object", {
+		r, g, b, a;
+		alpha, 0; col_alpha;
+	});
 end
 
 if draw then
@@ -159,16 +168,16 @@ else
 	-- draw to tempbuffer.
 	if X ~= 0 or Y ~= 0 then
 		assert(obj.copybuffer("tempbuffer", "object"));
+		obj.setoption("drawtarget", "tempbuffer");
 	else
 		obj.setoption("drawtarget", "tempbuffer",
 			pad_l + w + pad_r, pad_t + h + pad_b);
+		obj.draw(dcx + X, dcy + Y);
 	end
-	obj.draw(dcx + X, dcy + Y);
 	assert(obj.copybuffer("object", cache_name));
-	obj.draw();
+	obj.draw(dcx, dcy);
 
 	-- load tempbuffer.
 	assert(obj.copybuffer("object", "tempbuffer"));
 	obj.cx += dcx; obj.cy += dcy;
 end
-

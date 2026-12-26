@@ -121,7 +121,7 @@ if has_image then
 		obj.pixelshader("recol_img@ドロップシャドウ@Basic_S", "tempbuffer", { "tempbuffer", "object" }, {
 			math.floor((w - obj.w) / 2) + img_X + X, math.floor((h - obj.h) / 2) + img_Y + Y;
 			obj.w, obj.h;
-			-alpha, alpha;
+			-alpha, alpha; 1;
 		});
 	else has_image = false end
 
@@ -130,7 +130,7 @@ if has_image then
 end
 if not has_image then
 	const r, g, b, a = basic_s.rgba_color_opt(color);
-	obj.pixelshader("recol_one@ドロップシャドウ@Basic_S", "object", "tempbuffer", { r, g, b, a; -alpha, alpha; });
+	obj.pixelshader("recol_one@ドロップシャドウ@Basic_S", "object", "tempbuffer", { r, g, b, a; -alpha, alpha; 1; });
 end
 
 -- prepare the target to draw.
