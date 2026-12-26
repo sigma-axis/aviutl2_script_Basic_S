@@ -42,7 +42,7 @@ local draw = false
 ---陰影 = 10
 ---明暗 = 11
 ---差分 = 12
-local blend = 0
+local blend = -1
 
 --hide@blend:draw==0
 --group:パターン画像設定,false
@@ -123,7 +123,7 @@ img_X = tonumber(PI.img_X) ?? img_X;
 img_Y = tonumber(PI.img_Y) ?? img_Y;
 if PI.img_origin then
 	const name2num = { ["元画像"] = 0, ["影部分"] = 1 };
-	img_origin = name2num[img_origin] ?? img_origin;
+	img_origin = name2num[PI.img_origin] ?? img_origin;
 end
 blur_dist = basic_s.PI.blur_kernel(PI.blur_dist, blur_dist);
 
