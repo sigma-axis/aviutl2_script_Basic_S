@@ -56,6 +56,12 @@ local img_Y = 0
 
 --hide@img_Y:file_image==0
 --trackgroup@img_X,img_Y:img_pos
+---$select:image::位置基準
+---元画像 = 0
+---影部分 = 1
+local img_origin = 1
+
+--hide@img_origin:file_image==0
 --group:その他,false
 ---$select:ぼかしの種類
 ---矩形分布 = 0
@@ -73,6 +79,7 @@ local blur_dist = 1
 ---     :  file_image: string?,
 ---     :  img_X: number?,
 ---     :  img_Y: number?,
+---     :  img_origin: string?,
 ---     :  blur_dist: string?,
 ---     :}
 ---$value:PI
@@ -83,7 +90,10 @@ const basic_s = require("Basic_S");
 
 -- set anchors.
 if #file_image >= 4 and obj.getoption("gui") then
-	obj.setanchor("img_X,img_Y", 0, "line");
+	local cx, cy = obj.getvalue("center");
+	cx += obj.cx; cy += obj.cy;
+	if img_origin > 0 then cx += X; cy += Y end
+	obj.setanchor("img_X,img_Y", 0, "line", "offset", cx, cy);
 end
 
 --#region PI / normalize parameters.
@@ -98,6 +108,10 @@ const blend_name = basic_s.PI.blend_mode(PI.blend, blend);
 file_image = type(PI.file_image) == "string" ? PI.file_image : file_image;
 img_X = tonumber(PI.img_X) ?? img_X;
 img_Y = tonumber(PI.img_Y) ?? img_Y;
+if PI.img_origin then
+	const name2num = { ["元画像"] = 0, ["影部分"] = 1 };
+	img_origin = name2num[img_origin] ?? img_origin;
+end
 if PI.blur_dist then
 	const name2num = {
 		["矩形分布"] = 0, ["三角分布"] = 1, ["ガウス分布"] = 2
@@ -112,6 +126,7 @@ color = math.floor(0.5 + color) & 0xffffff;
 img_X = math.floor(0.5 + img_X);
 img_Y = math.floor(0.5 + img_Y);
 local has_image = #file_image >= 4;
+img_origin = math.min(math.max(math.floor(0.5 + img_origin), 0), 1);
 blur_dist = math.min(math.max(math.floor(0.5 + blur_dist), 0), 2);
 
 --#endregion PI / normalize parameters.
@@ -130,10 +145,15 @@ else assert(obj.copybuffer("tempbuffer", "object")) end
 
 -- color the blurred shape.
 if has_image then
+	local cx, cy = obj.getvalue("center");
+	cx += obj.cx; cy += obj.cy;
+	if img_origin > 0 then cx += X; cy += Y end
+	img_X += cx; img_Y += cy;
+
 	const obj_props = basic_s.save_obj_props();
 	if obj.load("image", file_image) then
 		obj.pixelshader("recol_img@ドロップシャドウ@Basic_S", "tempbuffer", { "tempbuffer", "object" }, {
-			math.floor((w - obj.w) / 2) + img_X + X, math.floor((h - obj.h) / 2) + img_Y + Y;
+			math.floor((w - obj.w) / 2) + img_X, math.floor((h - obj.h) / 2) + img_Y;
 			obj.w, obj.h;
 			-alpha, alpha; 1;
 		});

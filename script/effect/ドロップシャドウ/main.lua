@@ -59,6 +59,12 @@ local img_Y = 0
 
 --hide@img_Y:file_image==0
 --trackgroup@img_X,img_Y:img_pos
+---$select:image::位置基準
+---元画像 = 0
+---影部分 = 1
+local img_origin = 1
+
+--hide@img_origin:file_image==0
 --group:その他,false
 ---$select:ぼかしの種類
 ---矩形分布 = 0
@@ -78,6 +84,7 @@ local blur_dist = 1
 ---     :  file_image: string?,
 ---     :  img_X: number?,
 ---     :  img_Y: number?,
+---     :  img_origin: string?,
 ---     :  blur_dist: string?,
 ---     :}
 ---$value:PI
@@ -94,7 +101,10 @@ const basic_s = require("Basic_S");
 
 -- set anchors.
 if #file_image >= 4 and obj.getoption("gui") then
-	obj.setanchor("img_X,img_Y", 0, "line");
+	local cx, cy = obj.getvalue("center");
+	cx += obj.cx; cy += obj.cy;
+	if img_origin > 0 then cx += X; cy += Y end
+	obj.setanchor("img_X,img_Y", 0, "line", "offset", cx, cy);
 end
 
 --#region PI / normalize parameters.
@@ -111,6 +121,10 @@ const blend_name, blend_force = basic_s.PI.blend_mode_frame(PI.blend, blend);
 file_image = type(PI.file_image) == "string" ? PI.file_image : file_image;
 img_X = tonumber(PI.img_X) ?? img_X;
 img_Y = tonumber(PI.img_Y) ?? img_Y;
+if PI.img_origin then
+	const name2num = { ["元画像"] = 0, ["影部分"] = 1 };
+	img_origin = name2num[img_origin] ?? img_origin;
+end
 if PI.blur_dist then
 	const name2num = {
 		["矩形分布"] = 0, ["三角分布"] = 1, ["ガウス分布"] = 2
@@ -123,9 +137,8 @@ alpha = math.max(alpha / 100, 0);
 blur = math.max(blur, 0);
 color = math.floor(0.5 + color) & 0xffffff;
 col_alpha = math.min(math.max(col_alpha / 100, 0), 1);
-img_X = math.floor(0.5 + img_X);
-img_Y = math.floor(0.5 + img_Y);
 local has_image = #file_image >= 4;
+img_origin = math.min(math.max(math.floor(0.5 + img_origin), 0), 1);
 blur_dist = math.min(math.max(math.floor(0.5 + blur_dist), 0), 2);
 
 --#endregion PI / normalize parameters.
@@ -138,12 +151,17 @@ const blur_w, blur_h = obj.w, obj.h;
 
 -- color the blurred shape.
 if has_image then
+	local cx, cy = obj.getvalue("center");
+	cx += obj.cx; cy += obj.cy;
+	if img_origin == 0 then cx -= X; cy -= Y end
+	img_X += cx; img_Y += cy;
+
 	const cache_blur = draw ? "cache:basic_s/drop_shadow/blur" : "tempbuffer";
 	assert(obj.copybuffer(cache_blur, "object"));
 	const obj_props = basic_s.save_obj_props();
 	if obj.load("image", file_image) then
 		obj.pixelshader("recol_img", cache_blur, { cache_blur, "object" }, {
-			math.floor((w - obj.w) / 2) + img_X + X, math.floor((h - obj.h) / 2) + img_Y + Y;
+			math.floor(0.5 + (blur_w - obj.w) / 2 + img_X), math.floor(0.5 + (blur_h - obj.h) / 2 + img_Y);
 			obj.w, obj.h;
 			alpha, 0; col_alpha;
 		});
@@ -180,7 +198,7 @@ else
 	const dcx, dcy = (pad_l - pad_r) / 2, (pad_t - pad_b) / 2;
 
 	-- draw to tempbuffer.
-	if X ~= 0 or Y ~= 0 then
+	if X == 0 and Y == 0 then
 		assert(obj.copybuffer("tempbuffer", "object"));
 		obj.setoption("drawtarget", "tempbuffer");
 	else
