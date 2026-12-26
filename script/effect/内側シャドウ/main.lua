@@ -21,6 +21,7 @@ local blur = 10
 ---$color:影色
 local color = 0x000000
 
+---$nolang: option:alpha_add, option:alpha_max, option:alpha_sub, option:alpha_add2, option:rgba_add
 ---$select:合成モード
 ---通常 = 0
 ---加算 = 1
